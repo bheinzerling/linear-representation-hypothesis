@@ -1,0 +1,36 @@
+\onecolumn
+\appendixsection{Online Description Length of Numerical Probes}
+\label{sec:probe-mdl}
+
+Figure~\ref{fig:decodability}d varies method-specific tuning quantities.
+To compare its 73 settings on a common scale, we use online coding \citep{voita2020information} to measure the cost of transmitting the same 800 training labels for the Llama-3.1-8B layer-10 centroids (Appendix~\ref{sec:numerical-probe-setup}).
+The sender and receiver share the centroids, their order, and the fitting procedure.
+The first three labels use a uniform distribution over the 1,000 integers from 0 through 999, at 9.97 bits per value.
+For each subsequent block, both parties fit the probe using labels already transmitted.
+A label $v$ with centroid $h$ then costs $-\log_2 q(v\mid h)$ bits under the probe's predictive distribution $q$.
+
+We compare two ways to construct $q$.
+The first scores candidate values by negative squared distance from the scalar prediction for ridge and PLS, cosine similarity to the predicted code for circular regression, and logits for circular classification.
+The second scores each candidate by the negative absolute difference from the probe's decoded integer, using the same rule for all four methods.
+Both models use a temperature-scaled softmax mixed with 1\% uniform probability.
+At each fitting prefix, we hold out the last fifth (at least one label), fit on the other labels, and choose the temperature that minimizes codelength on the held-out labels.
+We then refit the probe on the full prefix and use that temperature to code the next block.
+The data archive documents the block schedule, calibration grid, and random seeds for this analysis (Appendix~\ref{sec:reproducibility}).
+
+Under both probability models, the minimum codelength for each circular probe is lower than for either scalar probe (Table~\ref{tab:probe-mdl}).
+Circular classification gives the shortest code with probe-specific scores, while circular regression gives the shortest code under the common model based on absolute numerical error.
+The reported lengths are conditional on the probe setting.
+A uniform code for a setting selected within a method adds at most $\log_2 24$ bits for the full sequence, about 0.006 bits per value.
+
+\begin{table}[H]
+\centering
+\small
+\input{figures/table_probe_mdl.tex}
+\caption{Mean online codelength and sample standard deviation across three shared orderings of the 800 training labels.
+For each probe, the table includes the settings that minimize mean codelength under either probability model.
+$\lambda$ is the ridge penalty, $k$ the PLS component count, and $d$ the circular-code dimension.
+For test MAE, we refit each probe on all 800 training values and evaluate it on the 100 test values.}
+\label{tab:probe-mdl}
+\end{table}
+
+\twocolumn

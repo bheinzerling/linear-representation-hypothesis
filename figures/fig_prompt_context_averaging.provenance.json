@@ -1,0 +1,73 @@
+{
+  "command": "uv run --group figures python figures/render_context_averaging.py",
+  "input_sha256": {
+    "data/figures/prompt_style_context_centroid_relative_layers/mean_over_relative_layers_cells.csv": "2860777a1a095016fee8c87fe87e558e64af271eff18cf63bedd7e6c566c6b5c",
+    "data/figures/prompt_style_context_centroid_relative_layers/selected_transfer_summary.csv.gz": "0e3f7e3c7a20a90cb867d4608c76fc1c06611f80b2dd65c20516f945b683e71f",
+    "data/figures/prompt_style_context_centroid_relative_layers/source_metadata.json": "b5c1efd4f411a3369ffc160f1ce952f8b6a8443edf27fce4bf11285be02c61f4",
+    "figures/render_transfer.py": "384971c7e905682d2bf8282acc7f1f2e43b34438a6835d878022506f4c2103da",
+    "figures/render_context_averaging.py": "f7d9e1dd94564119e019464290f677266e699a2b47c10aefb876a4756ac8fbed",
+    "figures/paper_figure_style.py": "c0b38b712a4154bc3b5b3c30f89585de599b071b30e8dd845a7fdcc959905f97",
+    "figures/paper_figure_sizes.json": "15f459923c53f438bd525572924562bc69f0d9933ec5e4b7c23a345f264a4b24"
+  },
+  "output_sha256": {
+    "fig_prompt_context_averaging.pdf": "1b3f6cbb500015064b863fe268e32b4a918d087e33369f276f68dafa26c3fc33"
+  },
+  "models": [
+    "llama_3_2_1b",
+    "llama_3_2_3b",
+    "llama_3_8b",
+    "olmo_3_7b_base",
+    "olmo_2_13b",
+    "gpt_oss_20b"
+  ],
+  "methods": [
+    "circular",
+    "pls",
+    "linear"
+  ],
+  "prompt_variants": [
+    "addition_formula",
+    "addition_verbalized",
+    "subtraction_formula",
+    "subtraction_verbalized",
+    "identity_patchscopes"
+  ],
+  "conditions": [
+    "single_context",
+    "context_centroid"
+  ],
+  "mae_cells": 900,
+  "relative_layers_per_cell": 11,
+  "shared_mae_axis": [
+    0,
+    50,
+    100,
+    150,
+    200
+  ],
+  "marks": {
+    "diamonds": "MAE with the training variant as the test variant",
+    "small_circles": "MAE for each of the four other test variants, colored by test variant",
+    "large_circles": "unweighted mean of the four transfer MAEs",
+    "filled": "one context per value",
+    "open": "mean activation over contexts for each value"
+  },
+  "fonts": {
+    "Regular": {
+      "file": "texgyreheros-regular.otf",
+      "sha256": "6ae1a09d5a940367b7aaaa91ee8bd8a2c333bfe193e7096e23f931357d62081f"
+    },
+    "Bold": {
+      "file": "texgyreheros-bold.otf",
+      "sha256": "b170162835f4efc288886dd4231406dc47e19b614cf4416836635599d44a7d60"
+    },
+    "Italic": {
+      "file": "texgyreheros-italic.otf",
+      "sha256": "6473df7fa107b3fb4be38973710afe22b0640c2ac076d5337cf126bed9aa108c"
+    },
+    "Bold Italic": {
+      "file": "texgyreheros-bolditalic.otf",
+      "sha256": "166fc6d068d9c9974281555cb3d730365537a9b676ab269bb5163f5a75496505"
+    }
+  }
+}

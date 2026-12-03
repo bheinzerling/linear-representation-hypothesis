@@ -1,0 +1,15 @@
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_numerical_sufficiency_atlas_space_optimized.pdf}
+\caption{Accurate decoding and a shared property subspace do not ensure successful control.
+(a,b) Scalar and circular probes decode numbers from Llama-3.1-8B development prompts.
+(c) Probe-derived edits of model activations do not yield the expected counterfactual model outputs, while centroid shifts using target activations achieve 99.8\% exact accuracy.
+Gray curve in (b): target code; dotted line in (c): unedited accuracy within $\pm10$.
+(d,e) Schematics illustrate how matching codes and combining individually valid edits can fail.
+(f) Control varies across methods using the same property subspace.
+Methods differ in inputs, training targets, and doses.
+The predictors use held-out source prompts. The search uses matched target activations and the requested output's probability on a larger evaluation set.
+Whiskers give 95\% source-prompt bootstrap intervals for fixed fits.
+See details in Appendices~\ref{sec:numerical-probe-setup}--\ref{sec:numerical-control-dimension}.}
+\label{fig:numerical-sufficiency-atlas}
+\end{figure*}

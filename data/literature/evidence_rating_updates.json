@@ -1,0 +1,490 @@
+{
+  "date": "2026-12-02",
+  "method": "The OpenAI Responses API reviewed the 240 rationales across the 30 source studies. Disputed findings were checked against the cited PDFs and relevant release code before revising the ratings.",
+  "reviewed_table_sha256": "da889f2fce3499666bba82b762af0f2ad41f398e3a976b2b301003dc0af25ea7",
+  "cells": [
+    {
+      "study": "kadlcik2025accurate",
+      "claim": "R",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        3,
+        7,
+        10
+      ],
+      "reason": "The regularization comparison visualizes projections in learned intermediate spaces. It gives no alignment measurement in the original embedding space across cross-validation fits or regularizers."
+    },
+    {
+      "study": "kadlcik2025accurate",
+      "claim": "S_M",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        7,
+        8,
+        10
+      ],
+      "reason": "The attribution comparisons identify heads and stages associated with successful and unsuccessful arithmetic. They leave the computation that turns the embeddings into arithmetic answers unspecified."
+    },
+    {
+      "study": "fu2026convergent",
+      "claim": "D",
+      "previous_rating": "~3",
+      "rating": "~3",
+      "evidence_pages": [
+        4,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "reason": "The authors report held-out performance in 10-fold cross-validation. Cohen's kappa ranges from high agreement to chance across training and tokenization settings."
+    },
+    {
+      "study": "fu2026convergent",
+      "claim": "SC",
+      "previous_rating": "U",
+      "rating": "+1",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        30
+      ],
+      "reason": "The circular probe fixes the residue angles in advance, so its plot alone gives limited information about the intrinsic circle. The Fourier analysis measures power in the unedited embeddings at independently specified periods, including 2, 5 and 10. The harmonic power relates to variation among residue-class means and can be large even when the classes are poorly separated. This gives limited evidence for a periodic component, with the geometry of individual residue classes still unresolved."
+    },
+    {
+      "study": "chanin2025absorption",
+      "claim": "R",
+      "previous_rating": "-2",
+      "rating": "-1",
+      "evidence_pages": [
+        5,
+        6,
+        7,
+        8,
+        22,
+        23,
+        24,
+        25
+      ],
+      "reason": "Width and sparsity affect splitting, absorption and which latents predict letters. These are indirect signs of instability in the assignment of a letter to a latent. The study does not measure corresponding-direction agreement between refitted dictionaries, so the paper's rubric favors −1."
+    },
+    {
+      "study": "chanin2025absorption",
+      "claim": "N",
+      "previous_rating": "+1",
+      "rating": "+1",
+      "evidence_pages": [
+        5,
+        6,
+        8
+      ],
+      "reason": "For the selected token, whole-latent ablation changes the correct-letter logit contrast. The effect largely disappears when the probe-aligned component is left out of the vector being subtracted. The comparison implicates that component locally, with no general necessity test for spelling."
+    },
+    {
+      "study": "chanin2025absorption",
+      "claim": "S_C",
+      "previous_rating": "~3",
+      "rating": "~3",
+      "evidence_pages": [
+        21,
+        22
+      ],
+      "reason": "Appendix A.6 zeros the original letter latent and sets the target latent to its typical activation. Figures 14–15 measure changes in the original and target letter probabilities. The uneven effects across tokens and SAE settings support the mixed rating."
+    },
+    {
+      "study": "gurnee2023language",
+      "claim": "SC",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        6,
+        7,
+        19,
+        20
+      ],
+      "reason": "The cited prediction scores are supervised decoding. The omitted-region plots also provide weak qualitative information about relative geographic layout after the probe projection. They leave a specified distance or relation between original activation objects untested, which is the stronger claim involved here."
+    },
+    {
+      "study": "bao2025probing",
+      "claim": "D",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "reason": "Affine scores predict labels in held-out factual statements and some QA settings. QA performance varies substantially, and the context-grounded tests label consistency with the supplied context. The strong grade is clearest for the well-performing factual-label tests, with transfer covered by I."
+    },
+    {
+      "study": "sakata2026hierarchy",
+      "claim": "E",
+      "previous_rating": "U",
+      "rating": "+2",
+      "evidence_pages": [
+        7,
+        24
+      ],
+      "reason": "Figures 3 and 13 sweep the rank of the pseudoinverse used to construct parent directions and report parent prediction accuracy for each rank. Lower-rank maps can retain comparable accuracy to higher-rank variants. That tests efficiency when rank is the complexity measure. The selected rank optimizes a combination of prediction and intervention scores, so the accuracy curve supplies the evidence for E."
+    },
+    {
+      "study": "sakata2026hierarchy",
+      "claim": "SC",
+      "previous_rating": "+1",
+      "rating": "+1",
+      "evidence_pages": [
+        8,
+        9,
+        20,
+        26,
+        27
+      ],
+      "reason": "The fitted concept vectors cluster by subtree and often separate by depth. Persistent-homology comparisons also show similarity between hierarchy domains, using nonhierarchical and random baselines. Those comparisons do not match point-cloud distances to tree distances, and the baseline vectors receive different preprocessing. The evidence is still indirect for a particular tree relation."
+    },
+    {
+      "study": "sakata2026hierarchy",
+      "claim": "S_C",
+      "previous_rating": "~2",
+      "rating": "~2",
+      "evidence_pages": [
+        5,
+        6,
+        7,
+        8,
+        21,
+        22,
+        23
+      ],
+      "reason": "The test counts an edit as successful when the target parent receives higher probability than the original parent. Success rates vary across domains, models and transfer conditions, supporting mixed evidence."
+    },
+    {
+      "study": "csordas2024recurrent",
+      "claim": "D",
+      "previous_rating": "-3",
+      "rating": "-3",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        13
+      ],
+      "reason": "The affine position-wise probes recover only about 1% of whole sequences from the two smallest autoregressive GRUs. Probes for their same-size counterparts trained without feeding outputs back achieve 31% and 89% exact match. The strong negative rating applies to the small autoregressive models that motivated the candidate."
+    },
+    {
+      "study": "csordas2024recurrent",
+      "claim": "SC",
+      "previous_rating": "+3",
+      "rating": "+2",
+      "evidence_pages": [
+        5,
+        6,
+        7,
+        8,
+        12
+      ],
+      "reason": "The gates in small autoregressive GRUs close gradually across the sequence, and edits using position-scaled embedding differences outperform constant-scale replacements. This tests an operation from the candidate code against the model's behavior. The scale law is built into the intervention fit, and the analysis does not directly compare learned contributions by position in untouched activations."
+    },
+    {
+      "study": "hernandez2024linearity",
+      "claim": "D",
+      "previous_rating": "~3",
+      "rating": "~3",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        19,
+        20,
+        21
+      ],
+      "reason": "The LLaMA-13B experiments test first-token matches on held-out subjects, with clear variation across relations. Under the bias-free LLaMA output head, final positive normalization does not change the argmax of affine class scores. The LLaMA results are in Appendix H on PDF pp. 19–21. Page 22 discusses first-token coverage."
+    },
+    {
+      "study": "hernandez2024linearity",
+      "claim": "E",
+      "previous_rating": "U",
+      "rating": "+2",
+      "evidence_pages": [
+        5,
+        6,
+        15,
+        16
+      ],
+      "reason": "The eight-example baseline alone does not measure a reduction in label cost. Figure 9 separately shows that first-token prediction performance plateaus as rank increases. The released sweep code tests truncated forward maps on the same held-out subjects, and the figure notebook selects high-faithfulness relations. That comparison supports moderate evidence when rank measures complexity."
+    },
+    {
+      "study": "merullo2025linear",
+      "claim": "D",
+      "previous_rating": "~2",
+      "rating": "~2",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        16
+      ],
+      "reason": "Faithfulness measures agreement with the OLMo prediction on held-out subjects. Early checkpoints can obtain high agreement by predicting a single frequent object across subjects. The agreement measure can therefore favor a predictor that distinguishes few facts."
+    },
+    {
+      "study": "lee2026tensor",
+      "claim": "I",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        7,
+        8,
+        9
+      ],
+      "reason": "The study trains a separate probe for the randomized board-state control and evaluates it on that distribution. A transfer test would evaluate the fixed OthelloGPT probe on changed game inputs."
+    },
+    {
+      "study": "park2025geometry",
+      "claim": "D",
+      "previous_rating": "+2",
+      "rating": "U",
+      "evidence_pages": [
+        6,
+        7,
+        8,
+        17
+      ],
+      "reason": "Held-out WordNet words project higher on fitted category directions than random words. Shuffling the assignment of unembedding weights to words removes this effect. The input vectors in this analysis are model parameters, so the experiment leaves activation decodability untested."
+    },
+    {
+      "study": "marshall2025refusal",
+      "claim": "I",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "reason": "The two prompt types have different expected behavior, and the reported curves compare interventions across those types. An invariance test would evaluate the same predictor or compare independently fitted directions after a change that preserves the refusal target."
+    },
+    {
+      "study": "marshall2025refusal",
+      "claim": "N",
+      "previous_rating": "~2",
+      "rating": "~1",
+      "evidence_pages": [
+        4,
+        5,
+        6
+      ],
+      "reason": "The raw directional removal comparison includes an RWKV example with incoherent generation. The failure to refuse there cannot be attributed selectively to removal of refusal information. The multi-model sweeps evaluate other edits that also assign target content. The direct evidence for removal in this paper is limited."
+    },
+    {
+      "study": "tigges2023linear",
+      "claim": "D",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        3,
+        5,
+        15,
+        16,
+        21
+      ],
+      "reason": "The reported adjective and verb scores are for two-means clustering trained on adjective activations. Assigning an activation to its nearest of two fixed centroids is an affine classification rule, so the held-out scores still bear on decodability. The paper also evaluates a fixed sentiment projection at the tails of natural-text scores. It does not report a separate held-out accuracy for the fitted logistic regression."
+    },
+    {
+      "study": "tigges2023linear",
+      "claim": "E",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        17,
+        23
+      ],
+      "reason": "The dimension comparisons vary the intervention subspace and measure its effect on answer logits or prediction flips. The study does not compare predictive complexity at matched error."
+    },
+    {
+      "study": "tigges2023linear",
+      "claim": "SC",
+      "previous_rating": "U",
+      "rating": "+1",
+      "evidence_pages": [
+        4,
+        5
+      ],
+      "reason": "Figure 3 tests a semantic operation beyond assigning binary labels. At the negated token in 27 examples, the sign of the fixed sentiment projection flips between layers 1 and 10 in 96–100% of cases across the tested estimators, as expected under polarity reversal. The selected cases and the lack of matched unnegated prompts limit what can be inferred about the operation."
+    },
+    {
+      "study": "tigges2023linear",
+      "claim": "N",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        6,
+        8
+      ],
+      "reason": "Both ablations impair sentiment judgments. The SST experiment compares the sentiment direction with random directions. IMDB accuracy drops from 100% to 57% on 2,000 initially correct reviews, without a matched random-direction ablation. The 50% IMDB benchmark is chance classification."
+    },
+    {
+      "study": "wurgaft2026manifold",
+      "claim": "SC",
+      "previous_rating": "+2",
+      "rating": "+2",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        26,
+        27,
+        28
+      ],
+      "reason": "Activation centroids for weekdays and months lie on cyclic layouts before spline fitting. For letters and ages, the spline uses the known ordinal positions, so its order is partly specified by construction. The observed centroid geometry and distance comparisons with the behavior manifold are the evidence for correspondence."
+    },
+    {
+      "study": "wurgaft2026manifold",
+      "claim": "S_M",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        8,
+        9,
+        28,
+        29
+      ],
+      "reason": "The study fits a manifold from unedited activations and optimizes a separate path to match target behavior. The agreement links activation geometry with output geometry. The optimization leaves the internal transformations producing that link in ordinary forward passes unspecified."
+    },
+    {
+      "study": "feucht2026arithmetic",
+      "claim": "D",
+      "previous_rating": "+2",
+      "rating": "+2",
+      "evidence_pages": [
+        5,
+        6,
+        35,
+        46
+      ],
+      "reason": "The release trains separate affine sine and cosine probes and evaluates their scores on a random held-out set of addition prompts. This supports decoding harmonics, with potentially repeated sums across splits. The PDF specifies operands 1–199 and the released default includes 200, so the code establishes the split procedure without establishing the run behind every plot."
+    },
+    {
+      "study": "feucht2026arithmetic",
+      "claim": "I",
+      "previous_rating": "+2",
+      "rating": "+2",
+      "evidence_pages": [
+        5,
+        6,
+        25,
+        26,
+        27,
+        28,
+        35,
+        42,
+        43,
+        44
+      ],
+      "reason": "The addition-trained probes are applied unchanged to the hour, month and weekday tasks. Their projections show corresponding patterns for some periods. Most transfer evidence for these probes is visual, and weekday alignment depends on the number-to-weekday convention. Cross-task overlap of independently obtained intervention subspaces supplies separate evidence for a shared subspace."
+    },
+    {
+      "study": "feucht2026arithmetic",
+      "claim": "S_C",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        35,
+        36,
+        45
+      ],
+      "reason": "Interchange patches substitute intermediate sums within and across tasks, and exact counterfactual answers are an evaluation target. This supplies strong evidence across several tests. Fourier edits give additional support, with smaller and less consistent effects depending on the period and task."
+    },
+    {
+      "study": "kantamneni2025trigonometry",
+      "claim": "S_C",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        4,
+        5,
+        15,
+        16
+      ],
+      "reason": "Patching a helix for the clean operand into a corrupted prompt improves the clean answer's logit across GPT-J, Pythia and Llama. The causal rating draws on recovery of that logit effect across models."
+    },
+    {
+      "study": "makelov2023subspace",
+      "claim": "D",
+      "previous_rating": "U",
+      "rating": "+1",
+      "evidence_pages": [
+        5,
+        6,
+        7,
+        8,
+        29
+      ],
+      "reason": "In Figure 19, residual-stream projections of unedited activations separate examples by the indirect object's position. The caption gives no split or classification score for this analysis. The figure gives limited evidence for name-position decodability."
+    },
+    {
+      "study": "makelov2023subspace",
+      "claim": "I",
+      "previous_rating": "U",
+      "rating": "U",
+      "evidence_pages": [
+        6,
+        7,
+        15,
+        16,
+        23,
+        24,
+        25,
+        29
+      ],
+      "reason": "The IOI direction is evaluated by patching with a template and names, objects and places excluded from fitting. This establishes transfer of the intervention. A frozen decodability test on that change, or a direction-agreement comparison across separately fitted settings, is unreported. The natural-text examples are selected for extreme activity."
+    },
+    {
+      "study": "zhou2024fourier",
+      "claim": "SC",
+      "previous_rating": "+3",
+      "rating": "+3",
+      "evidence_pages": [
+        3,
+        4,
+        5,
+        6,
+        22,
+        23
+      ],
+      "reason": "The authors compare the Fourier components of the unedited logits with the known sum and its residues. The low-frequency signal peaks around the sum, and high-frequency components distinguish residue classes. The distinct ablation errors corroborate this relation."
+    }
+  ],
+  "summaries": {
+    "fu2026convergent": "Residue decoding varies across settings. Linear probes often match larger MLPs, and spectra show periodicity.",
+    "sakata2026hierarchy": "Lower ranks retain parent accuracy. Decoding transfers across domains with low subspace overlap.",
+    "csordas2024recurrent": "Linear probes fail in the smallest autoregressive GRUs. Gate patterns and scaled edits support magnitude-based storage.",
+    "hernandez2024linearity": "Selected relations retain first-token agreement at lower ranks. Fixed maps transfer to subject-only prompts.",
+    "park2025geometry": "Unembedding vectors reflect the WordNet hierarchy. The output weights predict shifts in token log-odds.",
+    "marshall2025refusal": "Reference-based edits change refusal across ten models. Directional removal disrupts generation in an RWKV example.",
+    "tigges2023linear": "Ablation impairs sentiment classification. Sentiment projections usually reverse sign at negated words.",
+    "kantamneni2025trigonometry": "Helix patches recover part of the clean-answer logit effect. The operation producing the sum helix is unresolved.",
+    "makelov2023subspace": "Residual projections separate examples by name position. Illusory MLP patches recruit dormant pathways."
+  }
+}

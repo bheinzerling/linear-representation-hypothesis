@@ -1,0 +1,1218 @@
+\documentclass[11pt]{article}
+
+\usepackage[preprint]{acl}
+\geometry{margin=1in}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,multirow,colortbl}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathreplacing}
+
+\definecolor{deepblue}{HTML}{24527A}
+\definecolor{midblue}{HTML}{5B8DB8}
+\definecolor{lightblue}{HTML}{E8F1F8}
+\definecolor{orange}{HTML}{C96A2B}
+\definecolor{lightorange}{HTML}{F9EBDD}
+\definecolor{deepgray}{HTML}{3F4650}
+\definecolor{midgray}{HTML}{7A828C}
+\definecolor{lightgray}{HTML}{F1F2F4}
+\definecolor{green}{HTML}{477A5B}
+\definecolor{lightgreen}{HTML}{E7F1EA}
+\definecolor{red}{HTML}{A34A4A}
+\definecolor{spectrumred}{HTML}{B64645}
+\definecolor{spectrumorange}{HTML}{D36B24}
+\definecolor{spectrumyellow}{HTML}{B68A00}
+\definecolor{spectrumgreen}{HTML}{3F8A5B}
+\definecolor{spectrumblue}{HTML}{3B72B9}
+\definecolor{spectrumindigo}{HTML}{5457A6}
+\definecolor{spectrumviolet}{HTML}{7B4FA3}
+\definecolor{evidencegreen}{HTML}{2E7D4F}
+\definecolor{evidenceamber}{HTML}{B77900}
+\definecolor{evidencered}{HTML}{A33F49}
+\definecolor{claimsink}{HTML}{25231F}
+\definecolor{claimsmid}{HTML}{73706A}
+\definecolor{tableheader}{HTML}{243532}
+\definecolor{tablesupport}{HTML}{16766F}
+\definecolor{tableevidencemixed}{HTML}{C6942F}
+\definecolor{tableagainst}{HTML}{B54D5A}
+\definecolor{tableoutline}{HTML}{91A39F}
+\definecolor{cginput}{HTML}{2563EB}
+\definecolor{cglocus}{HTML}{0891B2}
+\definecolor{cgexpected}{HTML}{059669}
+\definecolor{cgmodel}{HTML}{7C3AED}
+\definecolor{cgsource}{HTML}{D97706}
+\definecolor{cgtarget}{HTML}{DC2626}
+
+% Hinton-style evidence markers: filled area gives qualitative evidence strength.
+\newcommand{\EvidenceSquare}[3]{%
+  \begingroup
+  \ifcase#1\def\evhalf{0mm}% no reported test
+  \or\def\evhalf{0.87mm}% limited evidence: one-third area
+  \or\def\evhalf{1.23mm}% moderate evidence: two-thirds area
+  \else\def\evhalf{1.50mm}% strong evidence: full area
+  \fi
+  \tikz[baseline=-0.55ex]{%
+    \draw[draw=tableoutline,line width=.22pt]
+      (-1.68mm,-1.68mm) rectangle (1.68mm,1.68mm);
+    \ifnum#1>0\relax
+      \path[fill=#2,draw=#2,line width=.12pt]
+        (-\evhalf,-\evhalf) rectangle (\evhalf,\evhalf);
+      #3%
+    \fi
+  }%
+  \endgroup
+}
+\newcommand{\EvSupport}[1]{\EvidenceSquare{#1}{tablesupport}{}}
+\newcommand{\EvMixed}[1]{%
+  \EvidenceSquare{#1}{tableevidencemixed}{%
+    \draw[white,line width=.28pt]
+      (-\evhalf,-\evhalf)--(\evhalf,\evhalf);}}
+\newcommand{\EvAgainst}[1]{%
+  \EvidenceSquare{#1}{tableagainst}{%
+    \draw[white,line width=.30pt]
+      (-\evhalf,-\evhalf)--(\evhalf,\evhalf)
+      (-\evhalf,\evhalf)--(\evhalf,-\evhalf);}}
+\newcommand{\EvUntested}{\EvidenceSquare{0}{tableoutline}{}}
+
+\setcounter{dbltopnumber}{1}
+\newcommand{\ECRow}[2]{%
+  \addlinespace[.5pt]%
+  \rowcolor{tableheader}%
+  \multicolumn{11}{@{}l@{}}{%
+    \hspace{2pt}\color{white}\bfseries
+    \rule{0pt}{2.25ex}#2%
+  }\\[-0.15ex]%
+}
+
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{pdftitle={Linear? Representation? Hypothesis?},pdfauthor={Benjamin Heinzerling and Kentaro Inui}}
+
+\newcommand{\LRH}{LRH}
+\newcommand{\LLA}{\textsc{LLA}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\note}[1]{\textcolor{orange}{\textbf{#1}}}
+\newcommand{\para}[1]{\paragraph{#1}}
+
+\makeatletter
+\newcommand{\appendixcontents}{%
+  \section*{Appendix Contents}%
+  \begingroup
+  \small
+  \@starttoc{atc}%
+  \endgroup
+}
+\newcommand{\appendixsection}[1]{%
+  \section{#1}%
+  \addcontentsline{atc}{section}{\protect\numberline{\thesection}#1}%
+}
+\makeatother
+
+\title{Linear? Representation? Hypothesis?}
+\author{%
+Benjamin Heinzerling\textsuperscript{\textnormal{1, 2}} \textnormal{and} Kentaro Inui\textsuperscript{\textnormal{3, 2, 1}} \\
+\textsuperscript{\textnormal{1}}RIKEN \quad \textsuperscript{\textnormal{2}}Tohoku University \quad \textsuperscript{\textnormal{3}}MBZUAI \\
+\hypersetup{urlcolor=black}\href{mailto:benjamin.heinzerling@riken.jp}{\tt benjamin.heinzerling@riken.jp} \hspace{0.06em} $\vert$ \hspace{0.12em} \href{mailto:kentaro.inui@mbzuai.ac.ae}{\tt kentaro.inui@mbzuai.ac.ae}%
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Uses of the linear representation hypothesis (LRH) combine different, often implicit assumptions about what ``linear'' and ``representation'' mean, yielding hypotheses with distinct empirical claims.
+Building on prior work, we develop a framework that organizes these claims into seven categories and defines assessment criteria for each.
+Applying these criteria clarifies when studies invoking the LRH provide evidence for the same claim and when they address different questions.
+The evidence broadly supports linear decodability, with more variable findings for geometry, transfer, and behavioral control.
+We illustrate these distinctions through experiments on number representations, finding accurate decoding alongside limited transfer across prompts and unsuccessful interventions based on probe predictions.
+Our framework can help contextualize existing findings and guide experiments that test explicit representational claims.
+Since many of these distinctions are independent of linearity, we expect the framework to be useful beyond the LRH.\footnote{Code and data: \url{https://github.com/bheinzerling/linear-representation-hypothesis}}
+\end{abstract}
+
+\section{Introduction}
+
+In its arguably best-known formulation \citep{elhage2022toy}, the \emph{linear representation hypothesis} (\LRH{}) states that neural networks encode concepts along directions in activation space.
+While formal and narrow versions have been proposed \citep{park2024linear,garg2026features}, the LRH label has seen rapid uptake (Figure~\ref{fig:lrh-mentions}) and now covers claims ranging from decodability, i.e., whether a linear probe predicts a target \citep{belinkov2022probing}, to causal claims about behavioral control and mediation \citep{tigges2023linear,arditi2024refusal,geiger2024finding}.
+The LRH is routinely invoked to motivate and contextualize linear probing \citep[e.g.,][]{bereska2024mechanistic,jiao2024spin}, sparse autoencoders (SAEs) \citep[e.g.,][]{templeton2024scaling,makelov2024towards}, and activation steering \citep[e.g.,][]{scalena2024multi,wang2025semantics}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_lrh_fulltext_mentions_space_optimized.pdf}
+\caption{Exact-phrase search counts for \emph{linear representation hypothesis} in scholarly indexes have risen sharply since 2023.
+This growing uptake motivates clarifying the different empirical claims associated with the shared label.
+Appendix~\ref{sec:lrh-search} gives retrieval details.}
+\label{fig:lrh-mentions}
+\end{figure}
+
+The LRH label’s widening use raises questions about each term in its name.
+What does \emph{linear} refer to? A direction or subspace in activation space, or a linear map used to decode information from activations?
+What counts as a \emph{representation}? Decodable information, structure that preserves relations in the represented domain, or something the model uses in computation?
+Do these meanings define the same hypothesis, or do they imply distinct claims that can be tested separately?
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_claims}
+\caption{The \LRH{} label combines different meanings of linearity and representation into hypotheses with distinct empirical claims.
+Linearity can refer to a direction, subspace, or decoder; linear decoding is compatible with activations on a nonlinear manifold.
+Representation can mean decodability, relational structure, or use in model computation.
+The seven claims on the right concern different properties and may co-occur.}
+\label{fig:claims}
+\end{figure*}
+
+Prior work has developed several distinctions.
+\citet{harding2023operationalising} operationalizes information, use, and misrepresentation criteria for representation through probes and interventions on model activations.
+\citet{costa2025flat} discuss linear decodability, algebraic manipulation of model behavior, and decomposition into feature mixtures.
+\citet{garg2026features} distinguish linear representation from linear accessibility.
+Finally, \citet{lee2026survey} formulate LRH claims for a model, representation location, feature, and evaluation distribution, and distinguish representation formation from use in computation.
+
+Building on these frameworks, we distinguish seven kinds of claim (Figure~\ref{fig:claims}) and assess evidence for each, enabling a more fine-grained account of representation in neural networks.
+We define assessment criteria for these claims and compare evidence across studies, recording which claims are tested, what the results support, and under what experimental conditions.
+For example, studies of truth directions in language models show strong decoding but mixed transfer, with necessity and mechanistic sufficiency untested (Table~\ref{tab:evidence-main}).
+To illustrate these claims in a unified setting, we conduct experiments on number representations, finding gaps between accurate decoding, transfer across prompt variants, and behavioral control.
+Numbers have known order and arithmetic relations, allowing us to assess representational geometry against criteria defined independently of probe performance.
+We first define the seven claims (Section~\ref{sec:weak-strong}), then examine evidence for observational claims (Section~\ref{sec:weak-lrh}) and causal claims (Section~\ref{sec:empirical-evidence}).
+
+\begin{table*}[t]
+\centering
+% Scale prose columns with the type; preserve wrapping, leading, and total width.
+\fontsize{8.4}{9}\selectfont
+\setlength{\tabcolsep}{\dimexpr1.2pt-(\textwidth-39.4mm-24pt)/820\relax}
+\renewcommand{\arraystretch}{.98}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}m{7mm}>{\raggedright\arraybackslash}p{\dimexpr65mm+65mm/41\relax}>{\raggedright\arraybackslash}X*{6}{>{\centering\arraybackslash}m{3.9mm}}*{2}{>{\centering\arraybackslash}m{4.5mm}}@{}}
+\toprule
+\multirow{2}{7mm}{\textbf{Type}} & \multirow{2}{\dimexpr65mm+65mm/41\relax}{\textbf{Study and target}} & \multirow{2}{*}{\textbf{Candidate representation}} & \multicolumn{8}{c}{\textbf{Evidence by claim}} \\
+\cmidrule(lr){4-11}
+& & & \textbf{D} & \textbf{E} & \textbf{R} & \textbf{I} & \textbf{SC} & \textbf{N} & $\mathbf{S}_{\mathrm C}$ & $\mathbf{S}_{\mathrm M}$ \\
+\midrule
+\cellcolor{spectrumred!22}\textbf{D} & \citet{jobanputra2025subtract}: subtraction sign & Linear sign direction & \EvSupport{1} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested \\
+\cellcolor{spectrumred!22}\textbf{D} & \citet{kadlcik2025accurate}: number-token identity & Sinusoidal code; linear class scores & \EvSupport{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested \\
+\cellcolor{spectrumorange!22}\textbf{E} & \citet{yao2026adaptivek}: text complexity & Linear complexity direction & \EvSupport{3} & \EvSupport{2} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested \\
+\cellcolor{spectrumorange!22}\textbf{E} & \citet{fu2026convergent}: modular residues & Fourier spectra; modular directions & \EvMixed{3} & \EvSupport{2} & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvUntested & \EvUntested \\
+\cellcolor{spectrumyellow!24}\textbf{R} & \citet{chanin2025absorption}: first-letter identity & Linear probes; SAE directions & \EvSupport{3} & \EvUntested & \EvAgainst{1} & \EvUntested & \EvUntested & \EvSupport{1} & \EvMixed{3} & \EvUntested \\
+\cellcolor{spectrumyellow!24}\textbf{R} & \citet{paulo2026sparse}: SAE features & SAE encoder/decoder directions & \EvUntested & \EvUntested & \EvAgainst{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested \\
+\cellcolor{spectrumyellow!24}\textbf{R} & \citet{gerasimov2026unstable}: SAE decoder features & Decoder directions; shared subspaces & \EvUntested & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvUntested \\
+\cellcolor{spectrumgreen!22}\textbf{I} & \citet{gurnee2023language}: space and time & Space/time maps; selected neurons & \EvSupport{3} & \EvSupport{3} & \EvUntested & \EvSupport{2} & \EvUntested & \EvSupport{1} & \EvSupport{1} & \EvUntested \\
+\cellcolor{spectrumgreen!22}\textbf{I} & \citet{marks2024geometry}: factual truth & Probe and mean-difference directions & \EvSupport{3} & \EvUntested & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested \\
+\cellcolor{spectrumgreen!22}\textbf{I} & \citet{bao2025probing}: factual truth & Linear truth-label probes & \EvSupport{3} & \EvSupport{2} & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested \\
+\cellcolor{spectrumblue!22}\textbf{SC} & \citet{engels2025notall}: weekdays and months & Two-dimensional circular features & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{1} & \EvSupport{3} & \EvUntested & \EvSupport{3} & \EvUntested \\
+\cellcolor{spectrumblue!22}\textbf{SC} & \citet{hernandez2024linearity}: subject--object relations & Linear maps to object states & \EvMixed{3} & \EvSupport{2} & \EvUntested & \EvSupport{2} & \EvMixed{3} & \EvUntested & \EvSupport{2} & \EvUntested \\
+\cellcolor{spectrumblue!22}\textbf{SC} & \citet{park2025geometry}: categorical and hierarchical concepts & Final-layer directions and polytopes & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvSupport{3} & \EvUntested & \EvSupport{1} & \EvUntested \\
+\cellcolor{spectrumindigo!22}\textbf{N} & \citet{arditi2024refusal}: refusal & Selected mean-difference direction & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{3} & \EvSupport{1} \\
+\cellcolor{spectrumindigo!22}\textbf{N} & \citet{tigges2023linear}: sentiment & Sentiment directions; traced circuits & \EvSupport{3} & \EvUntested & \EvSupport{3} & \EvMixed{2} & \EvSupport{1} & \EvSupport{3} & \EvSupport{3} & \EvSupport{1} \\
+\cellcolor{spectrumviolet!22}\textbf{S} & \citet{levy2025base10}: decimal digits & Circular digit codes & \EvSupport{3} & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{2} & \EvUntested & \EvSupport{1} & \EvUntested \\
+\cellcolor{spectrumviolet!22}\textbf{S} & \citet{nanda2023emergent}: player-relative state & Linear square--state directions & \EvSupport{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{1} \\
+\cellcolor{spectrumviolet!22}\textbf{S} & \citet{kantamneni2025trigonometry}: integer arithmetic & Linear and periodic helix & \EvUntested & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{3} & \EvSupport{2} & \EvSupport{3} & \EvSupport{2} \\
+\cellcolor{spectrumviolet!22}\textbf{S} & \citet{makelov2023subspace}: factual recall and IOI & MLP and residual-stream directions & \EvSupport{1} & \EvUntested & \EvSupport{2} & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{3} & \EvMixed{3} \\
+\cellcolor{spectrumviolet!22}\textbf{S} & \citet{zhou2024fourier}: integer addition & Low/high-frequency Fourier components & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{3} & \EvUntested & \EvSupport{2} \\
+\bottomrule
+\end{tabularx}
+\caption{Evidence for the seven \LRH{} claims, with causal ($S_{\mathrm C}$) and mechanistic ($S_{\mathrm M}$) sufficiency rated separately.
+Type marks the claim used to group each study; the evidence columns assess each claim separately.
+D, E, R, I, SC, and N denote decodability, efficiency, robustness, invariance, structural correspondence, and necessity.
+IOI denotes indirect-object identification.
+Claim colors follow Figure~\ref{fig:claims}.
+Markers indicate \protect\EvSupport{1}\,limited, \protect\EvSupport{2}\,moderate, or \protect\EvSupport{3}\,strong positive evidence; \protect\EvMixed{2}\,mixed evidence; \protect\EvAgainst{2}\,counterevidence; and \protect\EvUntested\,no reported test.
+The excerpt covers 20 of 30 studies, see full coverage in Appendix Table~\ref{tab:evidence-full}.}
+\label{tab:evidence-main}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_decodability_efficiency_space_optimized.pdf}
+\caption{Accurate probing is compatible with nonlinear activation structure.
+(a) A smooth nonlinear decoder is approximately linear within a small evaluation region, allowing a linear probe to predict the target there.
+(b) Ridge predictions and a sine--cosine pair from circular regression for 1,000 values (800 used for fitting).
+The gray helix traces the target code.
+(c) Probes on 100 test-value centroids of Llama-3.1-8B layer-10 addition-formula activations, averaged over 20 contexts.
+Whiskers give 95\% test-value bootstrap intervals for fixed fits.
+(d) Test MAE versus probe-specific dimension or effective degrees of freedom on the same activations and fixed value-disjoint split (log axes).
+$\dagger$~The axis denotes ridge effective degrees of freedom, PLS component count, or circular-code dimension.
+An MDL-based comparison \citep{voita2020information} gives a different ordering (Appendix~\ref{sec:probe-mdl}).
+See Appendix Figure~\ref{fig:circular-components} for all ten circular components and Appendix~\ref{sec:numerical-probe-setup} for setup.}
+\label{fig:decodability}
+\end{figure*}
+
+\input{figures/fig_robustness_invariance_structure}
+
+\input{figures/fig_causal_use}
+
+% Queue the property-decoding and steering figures on consecutive page tops.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_number_property_evidence_main_space_optimized.pdf}
+\caption{Linear probes decode number properties, and parity-direction edits can induce contradictory outputs.
+(a) Linear probes predict nineteen categorical properties from Llama-3.1-8B number-token activations in addition prompts.
+Decoding is almost perfect for parity and individual decimal digits.
+Bars show mean balanced accuracy for values held out from probe fitting.
+Whiskers give min--max ranges across six to ten splits whose test sets contain every class; red ticks mark chance for each property.
+(b) Contradictions after parity edits and controls on 100 classification queries (Llama-3.1-8B) and 50 enumeration lists (Qwen3.6-27B), all correct before editing.
+(c) In classification, the edit flips the parity label while preserving the numeral; in enumeration, it adds an even numeral to an otherwise unchanged list of odd numerals.
+See experimental setup in Appendix~\ref{sec:numerical-control-dimension}.}
+\label{fig:number-property-accessibility-main}
+\end{figure*}
+
+\input{figures/fig_numerical_sufficiency_atlas}
+
+
+\section{A Spectrum of \LRH{} Claims}
+\label{sec:weak-strong}
+
+We distinguish seven kinds of claim about decodability, activation-space structure, and model computation (Figure~\ref{fig:claims}).
+Each concerns a different property, and several can hold for the same representation.
+This section describes the claims informally; Appendix~\ref{sec:claim-formalization} gives formal definitions.
+
+\emph{Decodability} is tested by fitting a linear probe to model activations and evaluating its predictions on labeled, held-out examples.
+This criterion underlies linear-probe analyses in computer vision and natural language processing \citep{alain2018understanding,liu2019linguistic,belinkov2022probing}.
+\emph{Efficiency} adds a cost criterion, comparing probe complexity at comparable predictive performance \citep{gurnee2023language}, or complexity and fit jointly through measures such as description length \citep{voita2020information}.
+
+Three further claims concern structures identified in model activations.
+\emph{Robustness} requires directions or subspaces to agree across repetitions that vary the sampled examples, analysis choices, or model-training settings.
+For example, sentiment directions and sparse-autoencoder features are favorable and unfavorable cases under this criterion \citep{tigges2023linear,paulo2026sparse}.
+\emph{Invariance} requires a probe or the direction or subspace it identifies to transfer across target-preserving input variations, domains, or value ranges.
+A test may assess frozen-probe accuracy, agreement between directions or subspaces identified separately in each setting, or both \citep{gurnee2023language,marks2024geometry,park2024linear}.
+\emph{Structural correspondence} requires activation-space objects assigned to target values to preserve specified target relations, such as distances or operations \citep{shepard1970secondorder,kriegeskorte2008representational,shea2018structural}.
+Representative findings are word vector algebra, circular representations, and categorical or hierarchical geometry \citep{mikolov2013linguistic,engels2025notall,park2025geometry}.
+
+These first five categories concern observational claims about decodability and activation-space structure; the final two concern causal claims about model computation.
+\emph{Necessity} requires that selectively removing information about the target property lowers task performance below a specified level \citep{elazar-etal-2021-amnesic,harding2023operationalising}.
+We assess causal and mechanistic \emph{sufficiency} separately.
+\emph{Causal sufficiency} tests whether editing activations to represent a target value produces the predicted behavior \citep{geiger-etal-2020-neural,harding2023operationalising}.
+\emph{Mechanistic sufficiency} requires the hypothesized representation and transformations to explain ordinary computation and predict intervention effects, as in analyses of arithmetic \citep{zhou2024fourier,kantamneni2025trigonometry,feucht2026arithmetic}.
+The connection to ordinary computation matters because interventions may result in computation that is ``unnatural'' for the model, e.g., by recruiting dormant pathways \citep{makelov2023subspace}.
+
+Necessity and causal sufficiency provide complementary tests: redundant pathways can make information sufficient without making it necessary, and interacting components can make it necessary without making it sufficient \citep{heimersheim2024patching}.
+The following sections examine what prior work and illustrative experiments establish for each LRH claim.
+
+\section{Evidence for Observational Claims}
+\label{sec:weak-lrh}
+
+We now examine how prior work tests the five observational claims (Table~\ref{tab:evidence-main}) and conduct experiments with number representations, focusing on decoding performance, transfer across prompt variants, and activation-space structure.
+
+\subsection{Decodability}
+\label{sec:decodability}
+
+Linear decodability has a broad evidence base in our review (Table~\ref{tab:evidence-main}, column D).
+For example, linear probes predict geographic locations and dates from activations elicited by place names and event descriptions \citep{gurnee2023language}, distinguish representations of true and false statements \citep{marks2024geometry}, and decode board states from a model trained to predict Othello moves \citep{nanda2023emergent}.
+
+However, accurate linear decoding is compatible with nonlinear activation-space structure.
+A linear probe can locally approximate a smooth nonlinear decoder (Figure~\ref{fig:decodability}a).
+For number representations, \citet{kantamneni2025trigonometry} fit a generalized helix whose linear magnitude component permits scalar decoding, and \citet{kadlcik2025accurate} improve number decoding accuracy with a circular classifier based on Fourier features.
+
+\begingroup
+\clubpenalty=10000
+\textbf{Number experiments.} We compare these scalar and circular approaches as tests of the decodability claim, fitting two probes of each kind to the same Llama-3.1-8B activations.
+Scalar probes predict numerical values directly, using ridge regression or partial least squares (PLS) \citep{wold2001pls,heinzerling2024monotonic}.
+Our circular probes use sine--cosine encodings of those values, as in the classifier of \citet{kadlcik2025accurate}.
+We average activations across addition prompts for each number and evaluate the probes on unseen values (Appendix~\ref{sec:numerical-probe-setup}).
+All four attain $R^2>.99$, yet mean absolute error (MAE) is 1.1--1.6 for circular probes and 9.0--9.9 for scalar probes (Figure~\ref{fig:decodability}c).
+That is, scalar probes already capture most of the variation in magnitude, but circular probes predict individual values more accurately.
+Combining a scalar prediction with a predicted sine--cosine pair traces an approximate helix in the probe outputs (Figure~\ref{fig:decodability}b).
+A plausible interpretation of these results is that scalar probes recover a linear magnitude component, while other activation components vary nonlinearly with numerical value.
+More generally, this exemplifies how linear decodability places few constraints on the full representational geometry.
+This geometric ambiguity offers one possible explanation for the decodability--control gap we encounter in Section~\ref{sec:sufficiency}: interventions based on probe predictions can leave behaviorally relevant components unchanged.
+\par
+\endgroup
+
+\subsection{Efficiency}
+
+The efficiency claim concerns the complexity needed to attain a given decoding accuracy.
+Evidence for this claim includes linear probes that perform similarly to larger multilayer perceptrons when predicting locations and dates \citep{gurnee2023language} or survey response distributions for demographic groups \citep{jahanparast2026opinions}.
+Minimum-description-length probing measures this trade-off in bits by combining the costs of describing the probe and encoding the labels with it \citep{voita2020information}.
+
+\textbf{Number experiments.} We examine this accuracy--complexity trade-off by varying regularization or dimensionality within each probe method from Section~\ref{sec:decodability}, using the same activations and value split (Figure~\ref{fig:decodability}d; six-model sweep in Appendix Figure~\ref{fig:probe-capacity-paths}).
+At the smallest tested settings, scalar probes have lower error than circular probes.
+With ten-dimensional codes, however, the circular probes become substantially more accurate.
+On the helical interpretation, even a simple scalar probe can recover a linear representation of magnitude from position along the helix axis, while circular probes can distinguish individual integers more precisely once their codes have enough dimensions to capture the periodic structure.
+
+\subsection{Robustness}
+\label{sec:robustness}
+
+Tests of robustness ask whether repeated analyses identify similar directions or subspaces.
+For sentiment, \citet{tigges2023linear} find that mean differences, logistic regression, and principal component analysis identify similar directions (Figure~\ref{fig:robustness-invariance-structure}a, top).
+
+Even with the method and data held fixed, individual feature directions can vary across runs.
+\citet{paulo2026sparse} find that changing only the random initialization of a sparse autoencoder yields matching encoder and decoder directions for about 30\% of features (Figure~\ref{fig:robustness-invariance-structure}a, bottom).
+Some agreement becomes apparent only when features are considered together.
+\citet{gerasimov2026unstable} find that feature directions that vary across runs can still concentrate in similar subspaces.
+
+\subsection{Invariance}
+
+The invariance claim concerns whether a probe or activation-space structure transfers across contexts in which the same target property is expressed.
+For truth probes, \citet{bao2025probing} find uneven transfer from factual statements to question-answering tasks, with accuracy and calibration varying across conditions.
+Probes trained on affirmative statements can also fail on negated statements, depending on the model and topic.
+
+\textbf{Number experiments.} We test this invariance claim for numerical magnitude by keeping numerical values fixed across five prompt variants.
+For each variant, we average activations over contexts for each number and fit a PLS magnitude probe.
+We compare the fitted directions and test each probe unchanged on the other variants.
+Averaged over six models and eleven relative layers, the directions agree only moderately (Figure~\ref{fig:robustness-invariance-structure}b, top), and transfer roughly quadruples decoding error relative to evaluation within the training variant (Figure~\ref{fig:robustness-invariance-structure}b, bottom).
+Aligning mean activations across variants using training data reduces this error, but a substantial gap persists (Appendix Figure~\ref{fig:prompt-family-pls-transfer}).
+The transfer gap shows that decodability within a prompt variant does not by itself establish invariance across variants.
+
+\subsection{Structural Correspondence}
+
+Structural correspondence is tested by checking whether activation-space geometry or transformations preserve target relations.
+For hierarchical concepts, \citet{park2025geometry} find that, under a suitable inner product, successive refinements such as animal\,$\to$\,mammal\,$\to$\,dog correspond to approximately orthogonal vector differences (Figure~\ref{fig:robustness-invariance-structure}c, top).
+For factual relations, \citet{hernandez2024linearity} model the relationship between subjects and objects in activation space with relation-specific linear maps.
+The map for \emph{plays instrument}, for example, takes a musician's representation to a state from which the model predicts which instrument they play (Figure~\ref{fig:robustness-invariance-structure}c, bottom).
+
+How well these maps reproduce the model's predictions depends on the relation.
+\citeauthor{hernandez2024linearity} find, for example, that even when the model answers correctly, agreement is much higher for musicians and their instruments than for companies and their CEOs (Figure~\ref{fig:robustness-invariance-structure}c, bottom).
+\citet{merullo2025linear} link such differences across relations to the pretraining data, reporting better linear approximations for relations whose subject--object pairs occur together more often.
+
+\section{Evidence for Causal Claims}
+\label{sec:empirical-evidence}
+
+The previous section examined decodability and activation-space structure; we now turn to causal necessity and sufficiency.
+
+\subsection{Necessity}
+\label{sec:necessity}
+
+Necessity tests ask whether removing information about the target property disrupts the behavior it is thought to support \citep{harding2023operationalising}.\footnote{
+Removal generally changes the distribution of activations, potentially producing off-distribution states \citep[Appendix~A]{mcgrath2023hydra}.
+Behavioral changes can therefore reflect distribution shift as well as loss of target information.}
+Removal methods include projecting out a probe direction and erasing linearly decodable information \citep{ravfogel2020null,belrose2023leace}.
+For example, \citet{arditi2024refusal} suppress refusal on harmful instructions by ablating a refusal direction (Figure~\ref{fig:causal-use}a).
+Jointly removing additional directions can suppress refusal further \citep{wollschlager2025geometry}.
+For sentiment, the agreement across methods reported in Section~\ref{sec:robustness} has a behavioral counterpart.
+\citet{tigges2023linear} find that ablating a sentiment direction lowers classification accuracy on the Stanford Sentiment Treebank, with little change under random-direction ablation (Figure~\ref{fig:causal-use}b).
+
+\textbf{Number experiments.} We use a similar comparison to test which numerical tasks depend on a subspace fitted to number properties.
+Using Llama-3.1-8B activations from addition formulas, we fit the subspace to magnitude and nineteen categorical properties (Figure~\ref{fig:number-property-accessibility-main}a).
+At the number token, we remove the component in this subspace or in a control subspace of the same dimension fitted to shuffled labels.
+On addition formulas, accuracy falls from 100\% to 1.4\% after removing the property subspace, compared with 78\% after removing the control.
+Removing the property subspace also disrupts subtraction and copying more than the control does.
+For parity and magnitude comparison, the two deletions yield similar accuracies (Figure~\ref{fig:causal-use}c).
+
+\subsection{Sufficiency}
+\label{sec:sufficiency}
+
+Causal sufficiency tests ask whether editing activations to represent a target value produces the predicted behavior.
+The refusal direction from Section~\ref{sec:necessity} illustrates the distinction between necessity and sufficiency.
+Removing it suppresses refusal on harmful instructions, and adding it can induce refusal on harmless instructions \citep{arditi2024refusal}.
+Edits can correct proposed misrepresentations \citep[Sec.~3.3]{harding2023operationalising} or steer behavior \citep{li2023iti,tigges2023linear,zou2023representation}.
+However, truth probes with similar accuracy can yield different steering effects \citep{marks2024geometry}.
+For numbers, sinusoidal embedding repair improves arithmetic \citep{kadlcik2025accurate}, yet edits from accurate circular digit probes succeed in only 10--15\% of copying trials \citep{levy2025base10}.
+
+\textbf{Number experiments.} We begin with parity, which a linear probe decodes almost perfectly from activations in addition prompts (Figure~\ref{fig:number-property-accessibility-main}a).
+To test whether a parity edit can change the reported label while preserving the numeral, as in \texttt{273 odd} becoming \texttt{273 even}, we fit a direction to Llama-3.1-8B activations from parity questions.
+Adding this direction to the activation at the query numeral produces such contradictions in 93 of 100 cases, versus 3 for a norm-matched random direction (Figure~\ref{fig:number-property-accessibility-main}b,c).
+Parity directions fitted on addition formulas yield no such contradictions despite perfect decoding in that format. Some edits change the numeral while keeping its reported parity correct.
+
+Changing a reported parity label is one form of control, but could be explained by the edit somehow controlling the output tokens directly, in effect telling the model to, e.g., ``output \texttt{even}''. To evaluate parity control without relying on explicit output labels, we also test whether a parity edit changes which numerals Qwen3.6-27B selects from a list.
+Adding a fitted parity direction at an even numeral makes Qwen include it in an otherwise correct list of odd numerals in 48 of 50 cases, more often than under any control edit (Figure~\ref{fig:number-property-accessibility-main}b,c and Appendix~\ref{sec:property-reasoning}).
+
+The parity edits change how the model labels or selects a numeral. We next test whether editing an operand can change the sum the model computes.
+In the prompt \texttt{92+9=}, we edit the activation at \texttt{9} so that the probe predicts the code for \texttt{10}.
+If the model uses the edited activation as it would use the activation for \texttt{10}, its answer should change from \texttt{101} to \texttt{102}.
+We refit scalar ridge and circular-regression probes on individual training prompts and use each fit for both decoding and steering.
+The edits set each probe's prediction to the target code by construction (Appendix~\ref{sec:numerical-probe-geometry}), but the model produces no correct counterfactual sums with either edit.
+Two controls use target activations at the same site.
+For the centroid shift, we adapt the method of \citet{wurgaft2026manifold} and add the difference between target and source centroids in a 64-dimensional subspace.
+For the other control, we replace the source activation with a matched target activation.
+Both methods produce the intended sum in over 99\% of cases (Figure~\ref{fig:numerical-sufficiency-atlas}a--c).
+Figure~\ref{fig:numerical-sufficiency-atlas}d illustrates how matching the target code can leave an output-relevant component unchanged.
+
+The success of the centroid shifts motivates a test of the directions studied in Section~\ref{sec:necessity}.
+Removing the 41-dimensional subspace fitted to twenty number properties disrupted addition.
+Can edits within this subspace steer the model to a chosen sum?
+Since the properties are linearly decodable (Figure~\ref{fig:number-property-accessibility-main}a), one might expect to steer addition by summing edits predicted separately from each property's source and target labels.
+In the example above, this means not only editing along the magnitude direction from  \texttt{9} to  \texttt{10}, but adding edits to change represented parity from odd to even, number of digits from 1 to 2, divisibility by 5 and 10, as well as the edit vectors for all other relevant property changes.
+However, the summed edits produce no correct counterfactual sums.
+The schematic in Figure~\ref{fig:numerical-sufficiency-atlas}e illustrates how the summed edit can match both target properties yet leave the output unchanged.
+We therefore fit a linear predictor that uses the source activation and all source and target property labels together to estimate the shift toward a matched target activation.
+On held-out source prompts, with target values allowed to recur across partitions, this joint predictor produces the intended sum in 77\% of cases (Figure~\ref{fig:numerical-sufficiency-atlas}f).
+The subspace whose removal disrupted addition in \S\ref{sec:necessity} can thus also be used to steer the model to a chosen sum, with success depending on how the edit is constructed.
+
+\section{Conclusions}
+
+We have organized diverse invocations of the LRH into seven claims and defined criteria for assessing the evidence for each.
+Comparing the evidence for these claims shows how studies interpret ``linear'' and ``representation'' differently and test distinct representational properties.
+Experiments on number representations illustrate how these distinctions affect representational analysis.
+
+Linear decodability has broad support in the reviewed literature, with more variable findings for geometry, transfer, and behavioral control.
+In our number experiments, accurate decoding was compatible with nonlinear activation-space structure and coexisted with limited transfer across prompts.
+Causal interventions yielded mixed results, with linear steering producing the intended outputs for some of the probed number properties.
+Ablating a property subspace disrupted task performance.
+Within that subspace, summing the edits predicted for individual properties yielded no correct counterfactual sums, but a joint linear predictor produced the intended sum in most cases.
+These findings show why the different LRH claims should be assessed individually.
+
+We hope that distinguishing these seven claims helps readers understand what findings in the LRH literature establish and recognize when studies address different questions.
+For practitioners, the distinctions can clarify which aspects of linearity and representation an experiment tests and guide the choice of measurements and controls.
+Many of these distinctions also apply to representations more generally, since decodability, structural correspondence, and use in computation pose separate empirical questions.
+Examining how these properties relate within the same hypothesized representation could help build a cumulative account of representation in neural networks.
+
+\section*{Limitations}
+
+Our framework is likely incomplete.
+For example, nonlinear interactions and composition of linear representations warrant future study.
+Tests of individual directions or subspaces give only a partial account of how several representations combine during computation.
+The conditions under which evidence for one claim supports another also need further analysis.
+
+Applying the framework requires choosing a target property and candidate representation.
+These choices can be difficult to justify for concepts whose content and relations are less precisely defined than those of numbers.
+Assessments depend on the evaluation distribution and the criteria used to judge success (Appendix~\ref{sec:claim-formalization}).
+Differences in these choices can limit comparisons across studies.
+
+We prioritize cited studies with accessible full text, adding cases to cover all seven categories (Appendix~\ref{sec:evidence-comparison}).
+We have not measured how often each claim is made or tested in the wider literature.
+Evidence ratings require judging how directly tests bear on claims.
+LLMs drafted initial ratings and summaries, which we checked against source papers; we then adjudicated the ratings with AI assistance.
+Agreement among independent human coders was not measured.
+
+Our experiments illustrate relationships among the claims for numerical properties in selected models and tasks.
+How the transfer and control patterns generalize to other concepts is untested.
+The helical interpretation is based on selected probe outputs, which leave the full activation-space geometry undetermined.
+The control results apply to the tested probe fits, activation site, and edit rules.
+
+Independent and joint predictors differ in inputs, training targets, and edit magnitudes, so their comparison does not isolate an advantage from joint prediction.
+The joint predictors are evaluated on new source prompts but reuse target values from training.
+The separate search uses the requested output to select edits in the subspace fitted to number properties.
+We have not run the same search in subspaces of the same dimension constructed from random directions, principal components, or directions fitted to shuffled labels.
+Its success therefore leaves open whether the number properties used to construct the subspace contribute to control.
+
+The bootstrap intervals reflect variation in evaluation examples with the probes or bases held fixed, so they exclude uncertainty across refits.
+The transfer experiments also use a single split of numerical values, leaving sensitivity to other splits untested.
+
+\bibliography{refs}
+
+\clearpage
+\appendix
+\raggedbottom
+\appendixcontents
+
+\renewcommand{\dbltopfraction}{.95}
+\renewcommand{\textfraction}{.02}
+
+\appendixsection{Search Procedure for Figure~\ref{fig:lrh-mentions}}
+\label{sec:lrh-search}
+
+Figure~\ref{fig:lrh-mentions} plots annual search-result counts for the phrase \emph{``linear representation hypothesis''}.
+The gray series shows the December 2025 Google Scholar estimates from Table~1 of \citet{lee2026survey}.
+A separate table records the ochre Google Scholar estimates and the blue OpenAlex counts for 31 July 2026.
+Open markers indicate partial 2026 counts.
+The \href{https://github.com/bheinzerling/linear-representation-hypothesis/blob/paper-2026-12-03/data/mentions/retrieval_ledger.json}{retrieval ledger} links the dated table and the recorded query URLs.
+The OpenAlex URL specifies \texttt{search.exact} and grouping by publication year, with no subject-area filter.
+We interpret changes in counts within each series because the retrieval procedures differ.
+The original July responses, page captures, exact access times, and Google Scholar year-filter parameters are unavailable.
+Verification of the July series is therefore limited to the stored counts.
+
+We used a separate OpenAlex search restricted to computer science to construct the corpus described in Appendix~\ref{sec:evidence-comparison}.
+We retained 206 PDFs from candidates with at least one Semantic Scholar citation and a phrase match in the text identified as the main body by section-heading rules.
+These rules can include reference entries in the extracted main body.
+We excluded matches flagged as titles, running headers, or table-of-contents entries.
+We extracted the paragraphs containing each retained match and one on each side where available.
+Merging overlapping passages yielded 376 \emph{episodes}.
+
+An episode was substantive if it stated or attributed an LRH proposition, used it as a premise, or assessed or qualified it.
+Two \texttt{gpt-5.6-sol} agents with high reasoning effort classified the episodes.
+The counts use one primary annotation per episode.
+In 19 of the 206 PDFs, those annotations classified every episode as bibliography-only.
+We merged three verified preprint--proceedings pairs.
+Of the resulting 203 papers, 182 (90\%) had at least one substantive episode.
+Estimating prevalence among the results in Figure~\ref{fig:lrh-mentions} would require representative sampling from those searches.
+
+One author reviewed 60 episodes from 54 documents.
+Both agents coded these episodes to assess agreement.
+For each of two coding rounds, we drew ten episodes at random from each of three groups.
+The first draw used Semantic Scholar citation ranks 1--34, 35--67, and 68--100, excluding 46 first-round episodes at ranks 101--141.
+It also excluded the 38 episodes from the pilot that tested the coding instructions.
+The second round grouped the 106 added documents into thirds by citation rank.
+The author completed the review on 3 October 2026 using an interface that linked to the PDFs and hid the agents' judgments, citation ranks, and sampling groups.
+The audit involved no recruited participants or crowdworkers and collected no participant data.
+
+The agents agreed on all 60 status labels, and each agent agreed with the author's status judgment in 58 of 60 cases.
+In the two disagreements, the author classified one episode as a structural fragment and the other as substantive.
+Both agents labeled the first substantive and the second unclear.
+The agents can share errors because they use the same model.
+Table~\ref{tab:lrh-substantive-annotations} summarizes the audit and corpus classifications.
+The \href{https://github.com/bheinzerling/linear-representation-hypothesis/tree/main/data/literature/human_audit}{released audit records} include case-level status and purpose judgments, episode identifiers, sampling phases, and a script to reproduce the audit counts and agreement statistics.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Annotation & $n$ & Substantive & Non-subst. & Unclear \\
+\midrule
+Human & 60 & 47 (78\%) & 13 & 0 \\
+LLM (audit) & 60 & 47 (78\%) & 12 & 1 \\
+LLM (corpus) & 376 & 314 (84\%) & 56 & 6 \\
+\bottomrule
+\end{tabular}
+\caption{Episode-status counts for the audit sample and full corpus.
+The first two rows cover the same 60 episodes, all included in the corpus row.
+Both agents assigned identical status labels on the audit sample.
+In non-substantive episodes, the phrase occurs only in reference entries or structural fragments.
+Unclear cases provide insufficient context.}
+\label{tab:lrh-substantive-annotations}
+\end{table}
+
+\clearpage
+\onecolumn
+\appendixsection{Formal Claim Definitions}
+\label{sec:claim-formalization}
+
+Table~\ref{tab:claim-criteria} formalizes the seven claims in Section~\ref{sec:weak-strong}.
+Each claim specifies what is linear (e.g., a direction, subspace, or score map), the evaluation distribution $D$, measure, and threshold.
+For input $x$, a linear probe $a$ applies an affine map to the activation $h(x)$ at a specified site.
+A rule specified before fitting converts the resulting scores or code to the prediction $\widehat C_a(x)$.
+For target value $C(x)$ and error measure $e$, estimate the expected probe error $L_D(a)=\E_{x\sim D}[e(\widehat C_a(x),C(x))]$ on examples held out from probe fitting and selection.
+We use $\epsilon$ to bound error and $\approx$ when measured agreement meets the threshold.
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.00}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{22mm}>{\raggedright\arraybackslash}p{48mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Claim} & \textbf{Informal statement} & \textbf{Formal criterion and test conditions} \\
+\midrule
+Decodability & A linear probe fitted to model activations predicts a target on held-out examples.
+& $\displaystyle L_D(a)\leq\epsilon$. \\
+\addlinespace[1.5pt]
+Efficiency & A linear probe has lower complexity or uses fewer labels at comparable predictive performance, or has a shorter total description length.
+& Compare with non-linear probe $b$ on the same distribution $D$, using a cost $K$ that measures complexity or counts training labels.
+\par $\displaystyle L_D(a)\leq L_D(b)+\delta,\qquad K(a)<K(b)$.
+\par Here $\delta\geq0$ allows an increase in error.
+For description length, require $K_{\mathrm{code}}(a)<K_{\mathrm{code}}(b)$, where $K_{\mathrm{code}}$ is the total bits to encode the same labels under an agreed protocol. \\
+\addlinespace[1.5pt]
+Robustness & Directions or subspaces agree across repetitions that vary the sampled examples, analysis choices, or model-training settings.
+& For separately fitted directions or subspaces $U,V$, require $U\approx V$.
+Measures include the angle between oriented directions, mean squared cosine of principal angles for equal-dimensional subspaces, and Frobenius distance between orthogonal projectors.
+Specify what varies and any alignment needed across activation spaces. \\
+\addlinespace[1.5pt]
+Invariance & A probe or the direction or subspace it identifies transfers across target-preserving input variations, domains, or value ranges.
+& For frozen source probe $a$ and target distribution $D_t$, require $L_{D_t}(a)\leq\epsilon$ or $L_{D_t}(a)\leq L_{\mathrm{ref}}+\delta$ with within-domain reference error $L_{\mathrm{ref}}$ and allowed increase $\delta$.
+For structural agreement, require $U\approx V$ for separate source and target fits. \\
+\addlinespace[1.5pt]
+Structural correspondence & Objects assigned to target values preserve a specified relation.
+In a hierarchy, successive refinements may correspond to approximately orthogonal vector differences under a specified inner product.
+& Let $\phi$ assign objects in the representation space to target values.
+Test whether the assigned objects approximately satisfy the counterpart of the target relation.
+For a pair $(u,v)$ or a tuple $\mathbf c$ of target values, compare target distance $\rho$ or operation $f$ with the corresponding $d$ or $g$ in the representation space.
+\par $\displaystyle \begin{gathered}d\!\left(\phi(u),\phi(v)\right)\approx\rho(u,v),\\ g\!\left(\phi(\mathbf c)\right)\approx\phi\!\left(f(\mathbf c)\right).\end{gathered}$
+\par On tuples, $\phi$ acts on each component.
+Specify how $\phi$ is constructed and which forms of the counterpart relation are allowed.
+Freeze fitted transformations before evaluating held-out pairs or tuples. \\
+\addlinespace[1.5pt]
+Necessity & Selectively removing candidate information prevents the specified behavior at the required fidelity.
+& Let $L_B(I)$ be expected behavioral error for intervention $I$ in background $B$. With no edit $I_0$ and selective removal $I_-$, require
+\par $\displaystyle L_B(I_0)\leq\epsilon<L_B(I_-)$.
+\par For necessity and causal sufficiency, fix the inputs and background conditions. Specify where the edit acts, how it reduces or sets candidate information, and which other information it should preserve there. Assess selectivity with measurements and matched control edits. \\
+\addlinespace[1.5pt]
+Sufficiency & Setting candidate content produces the predicted behavior (causal).
+The representation and transformations explain ordinary computation and intervention effects (mechanistic).
+& \emph{Causal.} For each input and target content $c$, score the edited and unedited outputs against the same predicted behavior.
+Let $L_B^*(I)$ be expected error under $I$ against that prediction. For a selective edit $I_c$ setting content to $c$, require $L_B^*(I_c)\leq\epsilon<L_B^*(I_0)$.
+\par \emph{Mechanistic.} Fix the correspondence between the mechanism's variables and internal model measurements.
+Under corresponding interventions $I$ on the model and mechanism, let $\Delta_k(x,I)$ measure discrepancies in internal states ($k=\mathrm{int}$) or outputs ($k=\mathrm{out}$).
+Let $j$ index the conditions, with one for ordinary runs ($I=I_0$) and one per specified intervention family.
+For condition $j$, let $D_j$ be the distribution of $(x,I)$ and $\epsilon_{j,k}$ the bound on mean discrepancy $k$.
+\par Require $\displaystyle \E_{(x,I)\sim D_j}[\Delta_k(x,I)]\leq\epsilon_{j,k}$ for every $j$ and both $k$. \\
+\bottomrule
+\end{tabularx}
+\caption{Informal statements and formal criteria for the seven claim categories.}
+\label{tab:claim-criteria}
+\end{table}
+
+\clearpage
+\twocolumn
+
+\appendixsection{Expanded Evidence Comparison}
+\label{sec:evidence-comparison}
+
+Table~\ref{tab:evidence-full} compares 30 studies that empirically evaluate at least one of the seven claims in Figure~\ref{fig:claims}.
+We selected 11 studies from an OpenAlex screening corpus, using citation rank to prioritize papers for inspection.
+The other 19 studies, drawn from the broader literature review, cover all seven claim categories and include favorable and contrary findings.
+
+The screening corpus comes from a 30 July 2026 OpenAlex full-text search for \emph{linear representation hypothesis}, restricted to works whose primary field was computer science.
+The OpenAlex series in Figure~\ref{fig:lrh-mentions} uses a separate \texttt{search.exact} query across all fields on 31 July 2026.
+We grouped the 651 retrieved records by normalized title, yielding 567 candidates.
+For records with an empty normalized title, we grouped by the first available identifier, checking arXiv ID, DOI, and OpenAlex ID in that order.
+We kept the earliest recorded publication year in each group.
+Of the 567 candidates, 519 matched a Semantic Scholar record \citep{ammar2018semantic}.
+We sought PDFs for all 311 candidates with at least one citation, in descending order of Semantic Scholar citation count.
+We retained 206 PDFs with a phrase match in the text that the section-heading rules identified as the main body (Appendix~\ref{sec:lrh-search}).
+The 11 studies selected from this corpus span citation ranks 4--119.
+
+Table~\ref{tab:evidence-main} presents 20 of the 30 studies and covers all seven claim categories.
+In Tables~\ref{tab:evidence-main} and~\ref{tab:evidence-full}, we group each study under one claim and report separate ratings for each claim.
+Table~\ref{tab:evidence-full} uses SAE for sparse autoencoder, GRU for gated recurrent unit, and IOI for indirect-object identification.
+
+We rate the evidence for each claim using the criteria in Appendix~\ref{sec:claim-formalization}.
+Decodability tests measure how accurately a linear probe predicts a target on held-out examples.
+Efficiency tests compare probe complexity or the number of labels used for fitting at comparable prediction error, or compare total description lengths.
+Robustness concerns agreement between directions or subspaces across repeated analyses.
+To assess invariance, a study tests transfer of a probe or the structure it identifies across settings that preserve the meaning of the target.
+Structural correspondence requires objects in activation space to preserve specified relations among target values.
+Necessity tests compare behavioral fidelity before and after selective removal of candidate information.
+We rate causal sufficiency ($S_{\mathrm C}$) and mechanistic sufficiency ($S_{\mathrm M}$) separately.
+For causal sufficiency, a test sets candidate content and checks whether the predicted behavior follows.
+For mechanistic sufficiency, we assess whether the proposed representation and transformations explain ordinary computation and predict intervention effects.
+The causal ratings refer to the reported activation sites, background conditions, intervention procedures, and behavioral metrics.
+
+Each rating records the strength and direction of a study's evidence for one claim.
+The tests in a study's row can address different representations or targets.
+Limited denotes a narrow or indirect analysis, moderate a direct test under restricted conditions, and strong multiple direct tests within a study.
+Mixed denotes materially different outcomes across conditions, and counterevidence denotes a conflict with the claim as tested.
+We mark a claim as untested when the study reports no analysis that addresses its criterion.
+An edit that sets candidate content and shifts behavior toward the target can provide partial evidence for causal sufficiency.
+The formal criterion requires the edited behavior to reach the specified fidelity and the unedited baseline to fall short of it under the same background conditions.
+
+Table~\ref{tab:evidence-rationales} gives the rationale and source pages for each rating.
+The robustness ratings illustrate the distinction between limited evidence and an untested claim.
+\citet[Fig.~5]{park2025geometry} found that parent concept vectors in the WordNet noun hierarchy were nearly orthogonal to the differences between child and parent vectors.
+This relation also held when they re-estimated the vectors from 70\% of the tokens, sampled independently for each synset, giving indirect evidence for agreement across fits.
+\citet[Sec.~3.4]{jobanputra2025subtract} reported little variation in sign-probe accuracy across five runs, leaving agreement between the fitted directions untested.
+
+LLMs drafted the initial study-level ratings and summaries, which we checked against the source papers.
+An automated adjudication then reconciled three assessments using those sources.
+We used a further automated review to flag disputed judgments, then checked them against the papers and relevant release code.
+The ratings support a qualitative comparison across the selected studies.
+We did not measure agreement between independent human coders on these study-level ratings (see Limitations).
+
+% The 2026-12-02 source review revised the rationales and nine ratings.
+% October adjudication: experiment-reports/artifacts/2026-10-13-evidence-adjudication/adjudication.json
+% Frozen source audit: experiment-reports/artifacts/2026-10-04-table3-verification/
+% Causal excerpt: figures/data/claims/causal_evidence_audit.json
+% Internal selection-source metadata (not rendered).
+% "Exact phrase" means a main-body hit in the Figure 1 full-text corpus:
+% nanda2023emergent, chanin2025absorption, park2024linear,
+% park2025geometry, engels2025notall, csordas2024recurrent,
+% tigges2023linear, heinzerling2024monotonic,
+% kantamneni2025trigonometry, makelov2023subspace,
+% marshall2025refusal.
+% "Related work" means selection through the broader literature review:
+% kadlcik2025accurate, jobanputra2025subtract, gurnee2023language,
+% marks2024geometry, sakata2026hierarchy, fu2026convergent,
+% hernandez2024linearity, lee2026tensor, levy2025base10,
+% wurgaft2026manifold, zhou2024fourier, feucht2026arithmetic,
+% arditi2024refusal, jahanparast2026opinions, yao2026adaptivek,
+% paulo2026sparse, gerasimov2026unstable, bao2025probing, merullo2025linear.
+% Jahanparast, Yao, and Merullo explicitly discuss the LRH, but were selected
+% through the broader review, independently of the original corpus ranking.
+%
+
+\clearpage
+\onecolumn
+
+\begin{table}[H]
+\centering
+% Scale all prose columns by 8.1/7.9, using column padding to retain textwidth.
+\fontsize{8.1}{8.3}\selectfont
+\setlength{\tabcolsep}{\dimexpr1.2pt-(\textwidth-26.5mm-24pt)/790\relax}
+% Retain the preceding table-and-caption height after enlarging the body type.
+\setlength{\abovecaptionskip}{5.6378pt}
+\setlength{\extrarowheight}{.25pt}
+\renewcommand{\arraystretch}{1.02}
+\captionsetup{font=footnotesize}
+\let\TableEvidenceSquare\EvidenceSquare
+\renewcommand{\EvidenceSquare}[3]{%
+  \scalebox{.9}{\TableEvidenceSquare{#1}{#2}{#3}}%
+}
+\renewcommand{\ECRow}[2]{%
+  \addlinespace[.75pt]%
+  \rowcolor{tableheader}%
+  \multicolumn{11}{@{}l@{}}{%
+    \hspace{2pt}\color{white}\bfseries
+    \rule{0pt}{1.6ex}#2%
+  }\\%
+}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{\dimexpr27.5mm+55mm/79\relax}
+  >{\raggedright\arraybackslash}p{\dimexpr28.5mm+57mm/79\relax}
+  *{6}{>{\centering\arraybackslash}m{3.15mm}}
+  *{2}{>{\centering\arraybackslash}m{3.8mm}}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Study and target} & \textbf{Representation} &
+\textbf{D} & \textbf{E} & \textbf{R} & \textbf{I} & \makebox[0pt]{\textbf{SC}} & \textbf{N} & \makebox[0pt]{$\mathbf{S}_{\mathrm C}$} & \makebox[0pt]{$\mathbf{S}_{\mathrm M}$} &
+\textbf{Key result and limitation} \\
+\midrule
+\ECRow{1}{Decodability}
+\citet{jobanputra2025subtract}: subtraction sign & Linear sign direction &
+\EvSupport{1} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested &
+Sign probes are near perfect despite omitted minus signs; the evaluation split is undocumented. \\
+
+\citet{kadlcik2025accurate}: number-token identity & Sinusoidal code; linear class scores &
+\EvSupport{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested &
+Linear identity scores mostly succeed; OLMo 2 32B fails. Four embedding repairs improve arithmetic. \\
+\ECRow{2}{Efficiency}
+\citet{yao2026adaptivek}: text complexity & Linear complexity direction &
+\EvSupport{3} & \EvSupport{2} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested &
+Ridge and a 256-unit MLP have similar Pythia errors; targets are composite LLM ratings. \\
+
+\citet{fu2026convergent}: modular residues & Fourier spectra; modular directions &
+\EvMixed{3} & \EvSupport{2} & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvUntested & \EvUntested &
+Residue decoding varies across settings. Linear probes often match larger MLPs, and spectra show periodicity. \\
+\ECRow{3}{Robustness}
+\citet{chanin2025absorption}: first-letter identity & Linear probes; SAE directions &
+\EvSupport{3} & \EvUntested & \EvAgainst{1} & \EvUntested & \EvUntested & \EvSupport{1} & \EvMixed{3} & \EvUntested &
+Linear probes outperform SAE recovery; feature assignment and replacement effects vary with settings. \\
+\citet{paulo2026sparse}: SAE features & SAE encoder/decoder directions &
+\EvUntested & \EvUntested & \EvAgainst{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested &
+Feature sets vary across identical-data seeds; encoder/decoder matches depend on SAE settings. \\
+\citet{gerasimov2026unstable}: SAE decoder features & Decoder directions; shared subspaces &
+\EvUntested & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvUntested &
+Decoder directions vary across seeds; subspaces recur, and masking changes reconstruction and loss. \\
+
+\ECRow{4}{Invariance}
+\citet{gurnee2023language}: space and time & Space/time maps; selected neurons &
+\EvSupport{3} & \EvSupport{3} & \EvUntested & \EvSupport{2} & \EvUntested & \EvSupport{1} & \EvSupport{1} & \EvUntested &
+Probe transfer is partial, with weak NYC results; interventions manipulate selected neurons. \\
+\citet{marks2024geometry}: factual truth & Probe and mean-difference directions &
+\EvSupport{3} & \EvUntested & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested &
+Truth transfer varies across domains and negations; steering also depends on the fitted estimator. \\
+\citet{bao2025probing}: factual truth & Linear truth-label probes &
+\EvSupport{3} & \EvSupport{2} & \EvUntested & \EvMixed{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested &
+QA accuracy and calibration vary; negation pairs reuse facts, and context-grounding changes the target. \\
+\citet{park2024linear}: analogy and language & Unembedding and steering directions &
+\EvSupport{2} & \EvUntested & \EvSupport{1} & \EvSupport{2} & \EvSupport{2} & \EvUntested & \EvSupport{2} & \EvUntested &
+Alignment has exceptions; language directions transfer; additions use contexts where the model predicts king. \\
+\citet{sakata2026hierarchy}: concept hierarchies & Parent directions; low-rank inverse maps &
+\EvSupport{3} & \EvSupport{2} & \EvUntested & \EvMixed{2} & \EvSupport{1} & \EvUntested & \EvMixed{2} & \EvUntested &
+Lower ranks retain parent accuracy. Decoding transfers across domains with low subspace overlap. \\
+
+\ECRow{5}{Structural correspondence}
+\citet{csordas2024recurrent}: small GRU sequences & Magnitude-based onion code &
+\EvAgainst{3} & \EvUntested & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested & \EvSupport{3} & \EvSupport{1} &
+Linear probes fail in the smallest autoregressive GRUs. Gate patterns and scaled edits support magnitude-based storage. \\
+\citet{engels2025notall}: weekdays and months & Two-dimensional circular features &
+\EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{1} & \EvSupport{3} & \EvUntested & \EvSupport{3} & \EvUntested &
+Circular edits change calendar logits with the complement mean-ablated; planes organize new contexts. \\
+\citet{hernandez2024linearity}: subject--object relations & Linear maps to object states &
+\EvMixed{3} & \EvSupport{2} & \EvUntested & \EvSupport{2} & \EvMixed{3} & \EvUntested & \EvSupport{2} & \EvUntested &
+Selected relations retain first-token agreement at lower ranks. Fixed maps transfer to subject-only prompts. \\
+\citet{merullo2025linear}: factual relations & Linear maps to object states &
+\EvMixed{2} & \EvUntested & \EvUntested & \EvUntested & \EvMixed{3} & \EvUntested & \EvMixed{2} & \EvUntested &
+Map predictions and edits vary by relation; pretraining co-occurrence correlates with intervention scores. \\
+\citet{lee2026tensor}: Othello board states & Tensor-product bindings &
+\EvSupport{3} & \EvSupport{3} & \EvSupport{2} & \EvUntested & \EvSupport{3} & \EvUntested & \EvSupport{2} & \EvUntested &
+Factorized linear probes save parameters; fitted directions agree, and per-board searches aid edits. \\
+\citet{park2025geometry}: categorical and hierarchical concepts & Final-layer directions and polytopes &
+\EvUntested & \EvUntested & \EvSupport{1} & \EvUntested & \EvSupport{3} & \EvUntested & \EvSupport{1} & \EvUntested &
+Unembedding vectors reflect the WordNet hierarchy. The output weights predict shifts in token log-odds. \\
+
+\ECRow{6}{Necessity}
+\citet{arditi2024refusal}: refusal & Selected mean-difference direction &
+\EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{3} & \EvSupport{1} &
+All-layer ablation suppresses refusal; single-layer addition induces it across 13 models, with TruthfulQA degradation. \\
+\citet{marshall2025refusal}: refusal & Direction and harmless reference &
+\EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvMixed{1} & \EvSupport{2} & \EvUntested &
+Reference-based edits change refusal across ten models. Directional removal disrupts generation in an RWKV example. \\
+\citet{tigges2023linear}: sentiment & Sentiment directions; traced circuits &
+\EvSupport{3} & \EvUntested & \EvSupport{3} & \EvMixed{2} & \EvSupport{1} & \EvSupport{3} & \EvSupport{3} & \EvSupport{1} &
+Ablation impairs sentiment classification. Sentiment projections usually reverse sign at negated words. \\
+
+\ECRow{7}{Sufficiency}
+\citet{heinzerling2024monotonic}: expressed numeric properties & Low-dimensional PLS subspaces &
+\EvSupport{2} & \EvSupport{3} & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested & \EvMixed{3} & \EvUntested &
+PLS scores use development labels preprocessed across splits; monotonic edits also alter other properties. \\
+\citet{jahanparast2026opinions}: survey responses & Linear response scores; SAE directions &
+\EvSupport{3} & \EvSupport{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested &
+Probes rival MLPs on survey labels; SAE swaps are evaluated with a different model and prompt distribution. \\
+\citet{levy2025base10}: decimal digits & Circular digit codes &
+\EvSupport{3} & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{2} & \EvUntested & \EvSupport{1} & \EvUntested &
+PCA of unedited activations reveals cycles; digit probes partly transfer to words; scaled reversals give 10--15\% exact control. \\
+\citet{nanda2023emergent}: player-relative state & Linear square--state directions &
+\EvSupport{3} & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{1} &
+Relative-state edits reproduce counterfactual legal moves; attention partly explains empty squares. \\
+\citet{wurgaft2026manifold}: cyclic and sequential concepts & Curved concept manifolds &
+\EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{2} & \EvUntested & \EvSupport{2} & \EvUntested &
+Manifold edits preserve components that straight paths replace, confounding the geometry comparison. \\
+\citet{feucht2026arithmetic}: addition and cycles & Circular codes; sum harmonics &
+\EvSupport{2} & \EvUntested & \EvUntested & \EvSupport{2} & \EvSupport{3} & \EvSupport{3} & \EvSupport{3} & \EvSupport{2} &
+Held-out harmonic probes and transferred patches support addition; cyclic conversion is unresolved. \\
+\citet{kantamneni2025trigonometry}: integer arithmetic & Linear and periodic helix &
+\EvUntested & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{3} & \EvSupport{2} & \EvSupport{3} & \EvSupport{2} &
+Helix patches recover part of the clean-answer logit effect. The operation producing the sum helix is unresolved. \\
+\citet{makelov2023subspace}: factual recall and IOI & MLP and residual-stream directions &
+\EvSupport{1} & \EvUntested & \EvSupport{2} & \EvUntested & \EvUntested & \EvSupport{1} & \EvSupport{3} & \EvMixed{3} &
+Residual projections separate examples by name position. Illusory MLP patches recruit dormant pathways. \\
+\citet{zhou2024fourier}: integer addition & Low/high-frequency Fourier components &
+\EvUntested & \EvUntested & \EvUntested & \EvUntested & \EvSupport{3} & \EvSupport{3} & \EvUntested & \EvSupport{2} &
+Frequency ablation in integer addition predicts magnitude and modular errors, explaining part of the addition computation. \\
+\bottomrule
+\end{tabularx}
+\caption[Evidence for each claim across the reviewed studies.]{Evidence for each claim across the reviewed studies.
+D, E, R, I, SC, and N denote the first six categories in Figure~\ref{fig:claims}; the seventh, sufficiency, has separate causal ($S_{\mathrm C}$) and mechanistic ($S_{\mathrm M}$) assessments.
+\par\smallskip
+Markers indicate \protect\EvSupport{1}\,limited, \protect\EvSupport{2}\,moderate, or \protect\EvSupport{3}\,strong positive evidence; \protect\EvMixed{2}\,mixed evidence; \protect\EvAgainst{2}\,counterevidence; and \protect\EvUntested\,no reported test.
+Filled area gives qualitative evidence strength, not effect size.}
+\label{tab:evidence-full}
+\end{table}
+
+\clearpage
+\input{appendices/evidence_rationales}
+
+\clearpage
+\twocolumn
+
+\input{appendices/probe_mdl}
+
+\clearpage
+\appendixsection{Numerical Probe Design and Transfer}
+\label{sec:numerical-probe-setup}
+
+\paragraph{Llama-3.1-8B setup.}
+
+For Figure~\ref{fig:decodability}c, we use 4096-dimensional FP16 residual activations after the tenth Transformer block (hidden-state index 10) of the \href{https://huggingface.co/meta-llama/Llama-3.1-8B}{Llama-3.1-8B base model}.
+We average 20 activations at the last token of the right operand $s\in\{0,\ldots,999\}$ in \texttt{$x$+$s$=}.
+The query follows three fixed demonstrations, \texttt{123+726=849}, \texttt{909+4=913}, and \texttt{52+738=790}.
+The auxiliary operands are
+\begin{multline*}
+x\in\{0,1,2,3,5,8,13,21,34,55,89,144,\\
+233,377,486,610,731,812,900,999\}.
+\end{multline*}
+
+The value-disjoint split (seed 1729) assigns 800 centroids to training, 100 to development, and 100 to test.
+We fit all four probes on the training centroids and report mean and median absolute error, exact accuracy, and $R^2$ on the test centroids.
+In $R^2=1-\mathrm{MSE}/\operatorname{Var}(v)$, $\operatorname{Var}(v)$ is the population variance of the test values.
+Figure~\ref{fig:decodability}c gives 95\% percentile intervals from 10,000 paired resamples of the test values (seed 20261013), with the split and fitted probes held fixed.
+The reproducibility archives contain the fitting settings and all 400 test predictions (Appendix~\ref{sec:reproducibility}).
+
+We round scalar ridge ($\lambda=0.552$) and PLS (16 components, no feature scaling) predictions to the nearest integer and clip them to $[0,999]$.
+Circular regression fits a linear map to the fixed code $\phi(v)$, with components $\sin(v\omega_j)$ and $\cos(v\omega_j)$ for $j=0,\ldots,4$ and $\omega_j=1000^{-j/5}$.
+We select the value whose code has greatest cosine similarity to the prediction.
+The circular classifier projects activations and fixed codes into a shared 100-dimensional score space and selects the highest-scoring value.
+We train it with learning rate .01, weight decay .001, batch size 256, and seed 1729.
+Early stopping uses 10\% of the training centroids, patience 20, and a limit of 1,000 epochs. The fit stops after 117 epochs.
+
+\paragraph{Circular-component prediction.}
+
+Figure~\ref{fig:decodability}b plots $((\hat v_{\rm ridge}-499.5)/499.5,\hat c,\hat s)$, where $\hat v_{\rm ridge}$ is the scalar ridge prediction and $\hat c,\hat s$ are the cosine and sine predictions at angular frequency $\omega_3$ (period about 396).
+The display uses all 1,000 values, including the 800 used for fitting, with an orthographic camera and uniform zoom to preserve linear scales.
+
+Figure~\ref{fig:circular-components} orders the ten components predicted by circular regression on centroids from $\omega_4$ to $\omega_0$, with sine first in each pair.
+The fit gives test MAE 1.63 and numerical $R^2>.9999$.
+On the same test centroids, component $R^2$ ranges from .896 to .997 for C1--C8 and is about $-1.48$ for C9 and C10.
+Figure~\ref{fig:numerical-sufficiency-atlas}b shows C1 and C3 from the individual-prompt fit used for steering.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_circular_component_pairs.pdf}
+\caption{Low decoding error coexists with large errors in high-frequency components.
+Gray curves show the fixed code for 0--999 and points give circular-regression predictions for 800 training, 100 development, and 100 test values (Figure~\ref{fig:decodability}).
+The axes show $[-1.1,1.1]$ and the statistics use unclipped predictions.}
+\label{fig:circular-components}
+\end{figure*}
+
+\paragraph{Prompt variants and parsed outputs.}
+\label{app:prompt-style-examples}
+
+Table~\ref{tab:prompt-style-examples} shows the five prompt variants with exact and incorrect numerical outputs from cached Llama-3.2-1B development cases in the tuning sweep.
+
+\input{figures/table_prompt_style_examples.tex}
+
+
+\paragraph{Probe-specific tuning.}
+\label{sec:probe-capacity}
+
+The tuning sweep (Figure~\ref{fig:probe-capacity-paths}) uses Llama 3.2 (1B and 3B), Llama 3.1 (8B), OLMo 3 (7B), OLMo 2 (13B), and GPT-OSS 20B.
+The eleven relative layers span the embedding output (0) through the final block (1) in steps of .1.
+Ridge effective degrees of freedom are $\sum_j s_j^2/(s_j^2+\lambda)$ for singular values $s_j$ of the centered training activation matrix and penalty $\lambda$.
+
+\begin{figure*}[t]
+    \centering
+    \captionsetup{skip=6pt}
+    \includegraphics[width=\textwidth]{../figures/fig_probe_capacity_paths.pdf}
+    \caption{Decoding error varies across settings within each probe method.
+    Curves show held-out MAE at the probed token across eleven relative layers, averaged over five prompt variants on the fixed value-disjoint split.
+    Lighter traces mark shallower layers and the dashed line marks the training-mean baseline.
+    The horizontal axis gives ridge effective degrees of freedom, PLS components, or circular-code dimension.
+    Appendix~\ref{sec:probe-mdl} compares methods by online codelength.}
+    \label{fig:probe-capacity-paths}
+\end{figure*}
+
+Figure~\ref{fig:decodability}d refits the probes on the centroids and split of panel (c). For the ten-dimensional classifier, MAE is 1.09 in (d) and 1.14 in (c).
+For each model, layer, and method, we locate the minimum of the displayed test curve.
+The median setting at this minimum is about 400 effective degrees of freedom for ridge and 16 components for PLS.
+The median minimum MAEs are 2.45 for circular classification and 1.74 for circular regression. The respective median code dimensions at the minima are 10 and 1024.
+The classifier's learned projection stays at width 100.
+
+
+\paragraph{Transfer across prompt variants.}
+
+The invariance test in Figure~\ref{fig:prompt-family-pls-transfer} fits PLS separately for each variant, averaging all available contexts equally per value.
+This test and the context-averaging comparison use the sweep's layers and value split, with Llama 3 8B replacing Llama 3.1 8B.
+Mean alignment subtracts each variant's mean over the 800 training centroids and adds the average of the five means, keeping the source direction and gain fixed.
+The direction comparison uses the cosine between independently fitted unit directions, counting each pair of variants once.
+
+\begin{figure*}[t]
+\centering
+\captionsetup{skip=6pt}
+\includegraphics[width=\textwidth]{../figures/fig_prompt_family_pls_transfer.pdf}
+\caption{Transfer errors drop after mean alignment and exceed within-variant errors.
+Panels (a) and (b) give held-out MAE before and after alignment. Outlines mark within-variant errors.
+Alignment uses target training activations and freezes the source direction and gain.
+Panel (c) compares separately fitted PLS directions by cosine similarity.
+Cells average six models and eleven layers on the 800/100/100 value-disjoint split.}
+\label{fig:prompt-family-pls-transfer}
+\end{figure*}
+
+\paragraph{Context averaging.}
+
+For circular regression, PLS, and ridge, we test the effect of averaging contexts by comparing activations from one deterministic context per value with the centroids above (Figure~\ref{fig:prompt-style-transfer}).
+Both conditions use the settings selected on single-context development examples from the training variant.
+Mean within-variant MAE falls from 14.1 to 9.5 and mean transfer MAE rises from 49.9 to 50.6.
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_prompt_context_averaging.pdf}
+\caption{Averaging contexts lowers mean within-variant error for each probe method, with a transfer gap in both conditions.
+Rows identify models and columns identify probe methods.
+Filled marks show errors from one context per value and open marks from mean activations.
+Diamonds mark within-variant MAE. Small circles show the four transfer errors, using the colors of the test variants shown at left. Large circles give their mean.
+Each error is averaged over eleven relative layers on the same value-disjoint split.
+Settings selected on single-context within-variant development data are held fixed between conditions.}
+\label{fig:prompt-style-transfer}
+\end{figure*}
+
+\paragraph{Steering design and accuracy.}
+
+Figure~\ref{fig:numerical-sufficiency-atlas}a--c uses layer-10 activations from Llama-3.1-8B at the source-number token (revision \texttt{d04e592b}, FP16, eager attention).
+On the split above, we fit scalar ridge and circular regression on individual prompts for the 800 training values.
+We use these fits for decoding and steering on the same 100 development prompts. The decoding rules above give MAEs of 19.1 and 1.78, respectively.
+
+\begin{samepage}
+Replacing operand $s$ with $t$ gives the expected sum $x+t$ for the other operand $x$.
+The three demonstrations vary by prompt. We edit the left operand in 51 prompts and the right in 49.
+Each prompt has 20 replacements across ten displacement ranges from 1 to 500, giving 2,000 shared cases.
+Exact accuracy requires the top-1 continuation to equal $x+t$. Lenient accuracy allows an absolute error of at most 10. Nonnumeric continuations fail both criteria.
+\par
+\end{samepage}
+
+Centroid shifts add the difference between the target and source centroids computed from the 20 auxiliary operands above.
+The PCA shift projects this difference into a 64-dimensional subspace we fit on all 1,000 centroids, including development and test values.
+Exact accuracy is 99.75\% for the PCA shift, 99.90\% for the full centroid shift, and 99.95\% for replacement with the matched counterfactual activation.
+
+Figure~\ref{fig:numerical-sufficiency-atlas}c gives 95\% percentile intervals from 10,000 paired resamples of the source prompts (seed 1729), holding the fits and all twenty targets per prompt fixed.
+For zero successes, all resamples give zero, so the figure reports the observed count alone.
+
+\paragraph{Probe-derived edits.}
+\label{sec:numerical-probe-geometry}
+
+For row activation $h\in\mathbb{R}^{1\times d}$, circular regression predicts $z(h)=hW+b$ with $W\in\mathbb{R}^{d\times 10}$.
+To set the prediction at $h_s$ to $\phi(t)$, we add
+\begin{equation}
+ \Delta h=\bigl[\phi(t)-z(h_s)\bigr]W^{+},
+\end{equation}
+where $W^{+}$ is the Moore--Penrose pseudoinverse.
+When $W$ has full column rank, this prediction-corrected edit is the minimum-norm change that sets the predicted code to $\phi(t)$. Scalar probes use the same construction with one output.
+Replacing the bracket by $\phi(t)-\phi(s)$ gives a label-difference edit that preserves the source prediction error.
+
+After we apply the prediction-corrected edits in FP16, both probes decode the requested operand in all 2,000 cases. The label-difference edits give 31 scalar and 704 circular successes on the same cases.
+All four combinations produce zero correct sums. Both edits preserve the source component in the probe's null space, which can affect computation (Appendix~\ref{sec:geometric-illustrations}).
+
+\FloatBarrier
+
+\clearpage
+\appendixsection{Geometry of Probe-Derived Edits}
+\label{sec:geometric-illustrations}
+
+In Figure~\ref{fig:numerical-sufficiency-atlas}d,e, edits match the target probe predictions and preserve an activation component that determines the downstream output.
+We use row activation vectors, as in Appendix~\ref{sec:numerical-probe-geometry}.
+
+\paragraph{Circular-code matching in Figure~\ref{fig:numerical-sufficiency-atlas}d.}
+The illustrated helix segment is
+\begin{equation}
+h(t)=(\cos(\pi t/2),\sin(\pi t/2),t),\quad 0\leq t\leq1.
+\end{equation}
+The linear projection $P(x,y,z)=(x,y)$ yields a circular code, decoded as $d(x,y,z)=2\operatorname{atan2}(y,x)/\pi$; downstream computation uses $F(x,y,z)=z$.
+The decoded value and downstream output both equal $t$ on the original segment.
+Editing the circular components from source $h(0)=(1,0,0)$ to those of target $h(1)=(0,1,1)$ gives $h'=(0,1,0)$.
+The edit matches the target code and predicts $d(h')=1$, but retains the source output $F(h')=0$.
+
+\paragraph{Combining property edits in Figure~\ref{fig:numerical-sufficiency-atlas}e.}
+The surface is $h(u,v)=(u,v,uv)$ for $0\leq u,v\leq1$, with property probes $P(x,y,z)=(x,y)$ and downstream output $F(x,y,z)=z$.
+From source $h(0,0)=(0,0,0)$, the individual displacements $(1,0,0)$ and $(0,1,0)$ reach valid surface activations with the respective property set to 1.
+Their sum yields $(1,1,0)$: both properties match the joint target $h(1,1)=(1,1,1)$, but the output is still 0 instead of 1.
+Reaching the joint target requires the interaction term in the third component.
+
+\paragraph{Projection and the minimum-norm edit.}
+Let $P\in\R^{d\times k}$ be the probe matrix with $k<d$ and pseudoinverse $P^+$, and let $Q=PP^+$ project onto the column space of $P$.
+For source and target activations $h_s$ and $h_t$, the minimum-norm edit that matches the target projection gives
+\begin{equation}
+\begin{split}
+h'&=h_s+(h_tP-h_sP)P^+\\
+  &=h_tQ+h_s(I-Q).
+\end{split}
+\label{eq:projection-edit}
+\end{equation}
+Here $I$ is the identity. The edit retains the source component in the probe's null space, so $h'-h_t=(h_s-h_t)(I-Q)$.
+Matching the projection guarantees equal behavior when $F(h)=G(hP)$ on the edited and target states.
+Dependencies on the retained component can change the outcome.
+The same identity holds for a linear probe $hA+b$, since the bias cancels in target-minus-source differences.
+
+\appendixsection{Number-Property Experiments}
+\label{sec:numerical-control-dimension}
+
+We fit the probes and subspaces for decoding, deletion, and coefficient prediction on one addition-formula prompt per value.
+The fits use Llama-3.1-8B layer-10 activations at the last token of the source numeral and the split sizes in Appendix~\ref{sec:numerical-probe-setup}.
+The archives provide configurations and observations for reproduction, including saved generations for individual property control (Appendix~\ref{sec:reproducibility}).
+
+\paragraph{Property decoding and deletion.}
+\label{sec:number-property-geometry}
+For each ridge classifier in Figure~\ref{fig:number-property-accessibility-main}a, we select the penalty by development balanced accuracy.
+Of ten value-disjoint splits, we report those whose test set contains every training class (six for digit count, eight for distinct-digit count, and ten otherwise).
+
+For deletion, we fit a rank-41 subspace for each split as described below.
+We project the difference between the source-token activation and the mean activation over training values onto that subspace, then subtract the projection from the source-token activation.
+The controls repeat this procedure with subspaces of equal rank fitted to shuffled labels (Figure~\ref{fig:causal-use}c).
+Seven tasks use 1,000 prompts each (639 distinct source values overall).
+We average control seeds within each split, task, and value and weight prompts equally.
+With the fitted bases fixed, we compute 95\% percentile intervals from 2,000 resamples clustered by source value across splits.
+
+\paragraph{Coefficient prediction and search.}
+\label{sec:property-coefficient-control}
+We center and normalize each block of magnitude or one-hot categorical targets on the training values, giving a 68-column matrix of rank 41.
+At each step, we fit one rank-one probe per property from residual activations on a deterministic 80\% subset of the 800 training values.
+On the other 20\%, we select the probe with the lowest relative squared error on its target block.
+We refit the selected probe on all 800 values, label its direction by property, and project it out before the next step.
+
+Figure~\ref{fig:numerical-sufficiency-atlas}f compares edits in the subspace fitted on the first split.
+The independent edit sums coefficient changes predicted for each property from its source and target labels. The magnitude edit inverts a calibrated prediction along the first PLS direction.
+The exact patch is the difference between the matched target and source activations at the edited site.
+Joint ridge and radial basis function (RBF) kernel ridge use the projected source activation and both label sets to predict this patch's coefficients in the subspace.
+We fit both predictors on 60 source prompts, select by coefficient error on 20, and refit on all 80. We test 20 replacements per held-out prompt (400 edits).
+Target values recur across partitions, and edit norms differ among methods.
+For 95\% percentile intervals we resample the 20 held-out source prompts 10,000 times.
+
+A separate search optimizes the requested token's conditional log probability among tracked numeric tokens, starting from zero and from the projected exact patch.
+The exact patch sets bounds on the edit's $L_2$ norm and on a Fisher estimate of how much the edit changes the numeric-token distribution.
+On the full-vocabulary evaluation, the search produces the expected sum in 99.5\% of the 2,000 cases.
+Projection into the subspace retains, on average, 53\% of each exact patch's squared norm.
+
+\paragraph{Selective parity interventions.}
+\label{sec:property-reasoning}
+For Llama's ten-shot classification prompts, we fit the parity direction on 800 numerals and edit the query numeral after block 9 (zero-based).
+Development selection gives an edit scale of $\alpha=16$ (mean edit norm 7.74). We evaluate 100 initially correct test prompts against a norm-matched random direction.
+At the same edit norm, directions fitted on addition prompts yield zero contradictions and 50 coherent numeral changes.
+
+Qwen3.6-27B receives zero-shot prompts requesting the odd numerals in input order from lists of ten. We add a direction fitted to disjoint training values at the target's final digit after zero-based block 19.
+On 30 development lists we choose $\alpha=12$ by exact counterfactual-set accuracy, requiring at least 98\% untargeted membership accuracy and 98\% of outputs to contain only input numerals.
+We compare random, reversed, and delimiter edits at the same norm on 50 initially correct test lists (Figure~\ref{fig:number-property-accessibility-main}b,c).
+
+\subsection{Individual Property Control}
+\label{sec:individual-property-control}
+
+For each of the nineteen properties, we ask both models to add zero and report the resulting numeral's class or select members of a class from up to ten inputs.
+Copying prompts include four training demonstrations per class for binary properties and two otherwise. Lists draw from the target numeral's partition and balance membership where possible.
+Edits flip binary classes or advance multiclass labels cyclically. Success preserves the copied numeral and gives the target label, or changes only its list membership and preserves order.
+
+We stratify the integers 0--999 by class into three approximately 80/10/10 splits, with every class in each partition. For $K$ classes, development and test caps per class are $\lceil60/K\rceil$ and $\lceil100/K\rceil$.
+We fit class-balanced ridge probes separately on property instructions and addition formulas of the form \texttt{92+n=}, selecting the penalty by development balanced accuracy.
+At the final token of the target numeral, we add the normalized difference between target- and source-class weights, scaled to the selected norm.
+
+% Source: natural-language-transcoder, commit 332eb60,
+% experiment-reports/artifacts/2026-11-10-individual-property-control/consolidated-analysis.json.
+% Filter: model=qwen36_27b, context=property, family=list, mode=selected.
+\begin{table}[t]
+\centering
+\fontsize{8.2}{9.5}\selectfont
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Property & Success & 95\% CI & Control & $N$ & Splits \\
+\midrule
+\textbf{Parity} & 97.6 & 95.8--99.3 & 1.4 & 299 & 3/3 \\
+\textbf{Primality} & 92.2 & 89.2--94.9 & 0.0 & 199 & 3/3 \\
+\textbf{Divisible by 3} & 86.2 & 81.6--90.4 & 16.7 & 247 & 3/3 \\
+Divisible by 4 & 96.0 & 91.0--100.0 & 3.0 & 74 & 1/3 \\
+\textbf{Divisible by 5} & 68.5 & 62.8--74.2 & 0.0 & 209 & 3/3 \\
+Divisible by 6 & 33.7 & 27.6--39.7 & 0.0 & 199 & 3/3 \\
+Divisible by 8 & 82.9 & 66.2--94.7 & 0.0 & 42 & 1/3 \\
+\textbf{Divisible by 10} & 15.0 & 7.8--23.1 & 0.0 & 180 & 3/3 \\
+Divisible by 25 & 48.5 & 24.1--68.2 & 0.0 & 67 & 2/3 \\
+Residue mod 3 & \multicolumn{4}{c}{Baseline failed} & 0/3 \\
+Residue mod 4 & \multicolumn{4}{c}{Baseline failed} & 0/3 \\
+Units digit & 40.3 & 35.0--45.4 & 0.0 & 290 & 3/3 \\
+Tens digit & \multicolumn{4}{c}{Baseline failed} & 0/3 \\
+Hundreds digit & 28.9 & 24.3--33.4 & 33.5 & 299 & 3/3 \\
+Digit count & 2.1 & 0.5--4.3 & 16.7 & 84 & 2/3 \\
+Distinct digit count & \multicolumn{4}{c}{Baseline failed} & 0/3 \\
+Contains zero & 7.4 & 3.9--11.5 & 0.0 & 204 & 3/3 \\
+\textbf{Repeated digits} & 76.9 & 70.1--83.1 & 14.5 & 226 & 3/3 \\
+\textbf{Palindrome} & 93.2 & 87.6--97.5 & 32.4 & 175 & 3/3 \\
+\bottomrule
+\end{tabular}
+\caption{Selective control in Qwen's list task with explicit predicates.
+Rates (\%) average over source classes and qualifying splits among initially correct cases.
+Control is the largest mean among reversed, random, and delimiter edits. $N$ counts eligible test cases.
+Bold marks properties for which both class transitions exceed every control in all three splits.}
+\label{tab:individual-property-control}
+\end{table}
+
+A split qualifies when the unedited model achieves at least 90\% exact factual accuracy and 95\% parse coverage on development cases, averaging each measure equally over source classes.
+Per task and fitting context, we choose an edit norm from $\{1,2,4,8,16\}$ and a site from the three best layers by development probe accuracy plus zero-based block 9 for Llama or 19 for Qwen.
+We maximize class-averaged success on initially correct development cases.
+If any candidate passes the identity check on at least 95\% of all development cases (averaged equally over classes), we select among those candidates.
+Copies must preserve the input numeral. Lists must contain distinct input numerals.
+Reversed, orthogonal random, and delimiter edits use the same nominal norm.
+
+On initially correct test cases, we average equally over source classes and then qualifying splits. Pointwise 95\% percentile intervals use 2,000 resamples clustered by numeral across splits and stratified by class, with directions fixed. We discard resamples with empty class--split denominators.
+For digit count, the rarest class has one test numeral per split, and 980 resamples contribute to its interval.
+
+One instruction format specifies class labels and property definitions. The other states the predicates directly.
+Both formats use the same cases and directions, with separate development selection.
+Qwen qualifies in 9 of 57 list settings with class labels and 39 with explicit predicates. Table~\ref{tab:individual-property-control} reports results for explicit predicates and directions fitted on property instructions. All reported settings meet the development identity threshold.
+For the units digit, the lowest class rate in each split averages 3.3\%.
+Llama's list baseline fails for every property in both formats. In copying, Llama's edits control primality and divisibility by 25, while Qwen's parity edits yield zero successes.
+
+\FloatBarrier
+\newpage
+
+\appendixsection{Models, Software, and Reproducibility}
+\label{sec:reproducibility}
+
+Table~\ref{tab:experimental-models} lists the eight checkpoints we use.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & Reference \\
+\midrule
+Llama 3 8B & \citet{grattafiori2024llama} \\
+Llama 3.1 8B & \citet{grattafiori2024llama} \\
+Llama 3.2 1B & \citet{meta2024llama32} \\
+Llama 3.2 3B & \citet{meta2024llama32} \\
+OLMo 2 13B & \citet{teamolmo2025olmo2} \\
+OLMo 3 7B & \citet{teamolmo2026olmo3} \\
+GPT-OSS 20B & \citet{openai2025gptoss} \\
+Qwen3.6-27B & \citet{qwen2026qwen36} \\
+\bottomrule
+\end{tabularx}
+\caption{Model checkpoints for the numerical experiments.
+The Llama models use their respective Community Licenses, and the other models use Apache~2.0.}
+\label{tab:experimental-models}
+\end{table}
+
+\paragraph{Libraries.}
+We run the models with PyTorch \citep{paszke2019pytorch} and Hugging Face Transformers \citep{wolf2020transformers}.
+Probe fitting and analysis use scikit-learn \citep{pedregosa2011scikit}, NumPy \citep{harris2020numpy}, and SciPy \citep{virtanen2020scipy}.
+We summarize and plot the results with pandas \citep{mckinney2010pandas} and Matplotlib \citep{hunter2007matplotlib}.
+
+\paragraph{Code and data.}
+The archives accompanying the arXiv version contain the observations and scripts for reproducing the analyses.
+They document the configurations, checkpoint identifiers, and available revisions for rerunning the experiments.
+We release the analysis code under the MIT license and the derived data and annotations under CC BY 4.0.
+
+\paragraph{Computational resources.}
+We estimate about 60 accelerator-hours for running and developing the experiments and about 100 CPU core-hours for analysis.
+
+\end{document}

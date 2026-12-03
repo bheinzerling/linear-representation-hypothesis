@@ -1,0 +1,420 @@
+% The 2026-12-02 follow-up is recorded in data/literature/evidence_rating_updates.json.
+\begingroup
+\setlength{\intextsep}{0pt}
+\hypersetup{urlcolor=deepblue}
+\newcommand{\RationaleTableFormat}{%
+  \centering
+  \fontsize{8}{8.2}\selectfont
+  \setlength{\tabcolsep}{0pt}%
+  \captionsetup{font=footnotesize,skip=3pt}%
+  \rowcolors{2}{white}{lightgray!60}%
+}
+\newcommand{\RatingLegend}{%
+  Grades 1--3 denote limited, moderate and strong evidence. Signs indicate support ($+$), mixed evidence ($\pm$) or counterevidence ($-$).
+  Parentheses give PDF pages.
+  D = decodability, E = efficiency, R = robustness, I = invariance, SC = structural correspondence,
+  N = necessity, $S_{\mathrm C}$ = causal sufficiency and $S_{\mathrm M}$ = mechanistic sufficiency.%
+}
+% Link a page list such as 3--5,7,35--36 to its first physical PDF page.
+\def\FirstRatingPage#1,#2\relax{\StartOfRatingRange#1-\relax}
+\def\StartOfRatingRange#1-#2\relax{#1}
+\newcommand{\RatingPages}[1]{%
+  \href{\StudyPDF\#page=\FirstRatingPage#1,\relax}{{\fontsize{7.5}{8}\selectfont (#1)}}%
+}
+\newcommand{\Rated}[4]{%
+  \mbox{\textbf{#1}\,\ensuremath{#2}}~#3 \RatingPages{#4}.\hskip .45em plus .1em\relax\ignorespaces
+}
+\newcommand{\Untested}[3]{%
+  \textbf{#1}~#2 \RatingPages{#3}.\hskip .45em plus .1em\relax\ignorespaces
+}
+\newcommand{\RatingStudy}[4]{%
+  \citet{#1} & \def\StudyPDF{#2}#3\unskip
+  \hspace{.65em}\textit{Untested}\enspace #4\unskip\\
+  \addlinespace[.65pt]%
+}
+\begin{table}[H]
+\RationaleTableFormat
+\caption[Rationales for the evidence ratings.]{Rationales for Table~\ref{tab:evidence-full}.
+\RatingLegend}
+\label{tab:evidence-rationales}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{48pt}@{\hspace{4pt}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Study} & \textbf{Reported findings and untested claims} \\
+\midrule
+
+\RatingStudy{jobanputra2025subtract}{https://arxiv.org/pdf/2511.02795v1}{%
+  \Rated{D}{+1}{Sign probes approach 100\% accuracy in three models, but the test split is undocumented}{4,9}%
+}{%
+  \Untested{E}{Accuracy only}{4,9}
+  \Untested{R}{Five runs compare scores only}{9}
+  \Untested{I}{Separate scores by tokenization}{9}
+  \Untested{SC}{Binary sign labels only}{2--4}
+  \Untested{N}{Omitted signs observed without ablation}{4--5}
+  \Untested{$S_{\mathrm C}$}{Prompts and tuning change outputs}{4--5}
+  \Untested{$S_{\mathrm M}$}{Sign generation unexplained}{4--5}%
+}
+
+\RatingStudy{kadlcik2025accurate}{https://aclanthology.org/2025.emnlp-main.1356.pdf}{%
+  \Rated{D}{+3}{Linear scores recover withheld number tokens in 20-fold tests across most models}{2--3}
+  \Rated{$S_{\mathrm C}$}{+1}{Repairing four embeddings reduces errors on selected arithmetic prompts}{4}%
+}{%
+  \Untested{E}{No cost at matched accuracy}{2--3}
+  \Untested{R}{Classifier factors visualized across regularizers}{3,7,10}
+  \Untested{I}{One token range}{2--3}
+  \Untested{SC}{No numerical relation tested against the observed waves}{3,8--9}
+  \Untested{N}{Embedding repair without erasure}{4}
+  \Untested{$S_{\mathrm M}$}{Head attributions leave arithmetic unexplained}{7--8,10}%
+}
+
+\RatingStudy{yao2026adaptivek}{https://aclanthology.org/2026.findings-acl.1187.pdf}{%
+  \Rated{D}{+3}{Ridge predicts LM-rated complexity on held-out texts across models}{4--6}
+  \Rated{E}{+2}{Ridge nearly matches a larger MLP on Pythia}{5--6}%
+}{%
+  \Untested{R}{Layer sweeps compare scores}{5--6,19}
+  \Untested{I}{Separate probes per model and layer}{13,15}
+  \Untested{SC}{The sparsity schedule is imposed}{4--5}
+  \Untested{N}{SAE ablations target other features}{16--20}
+  \Untested{$S_{\mathrm C}$}{The predictor sets SAE sparsity}{4--5}
+  \Untested{$S_{\mathrm M}$}{The algorithm specifies the SAE sparsity rule}{4--5}%
+}
+
+\RatingStudy{fu2026convergent}{https://arxiv.org/pdf/2604.20817v2}{%
+  \Rated{D}{\pm 3}{Cohen's $\kappa$ for residue predictions varies from high to chance across settings}{4,6--10}
+  \Rated{E}{+2}{Linear residue probes often match a larger MLP}{6,28--29}
+  \Rated{SC}{+1}{Unedited embeddings show peaks at expected periods}{3--7}%
+}{%
+  \Untested{R}{Fourier magnitudes discard orientation}{7--10}
+  \Untested{I}{Probes refitted per condition}{7--10}
+  \Untested{N}{Training changes the whole model}{7--10}
+  \Untested{$S_{\mathrm C}$}{Residues predicted without edits}{7--10,30}
+  \Untested{$S_{\mathrm M}$}{Spectra leave arithmetic unexplained}{6--10}%
+}
+
+\RatingStudy{chanin2025absorption}{https://proceedings.neurips.cc/paper_files/paper/2025/file/764ff7477b8e24dbe01531f6791e8bdf-Paper-Conference.pdf}{%
+  \Rated{D}{+3}{Logistic probes accurately predict first letters on the held-out 20\% of tokens across layers}{4--5}
+  \Rated{R}{-1}{Letter latents vary with SAE width and sparsity. Direction agreement is unmeasured}{5--8,22--25}
+  \Rated{N}{+1}{One absorbing latent's ablation effect on letter logits depends on its probe-aligned component}{5--6}
+  \Rated{$S_{\mathrm C}$}{\pm 3}{Letter substitutions shift letter probabilities unevenly across tokens}{21--22}%
+}{%
+  \Untested{E}{No predictor cost at matched error}{4--5}
+  \Untested{I}{One spelling template}{4--5}
+  \Untested{SC}{Hierarchy illustrated in a toy model}{5--8}
+  \Untested{$S_{\mathrm M}$}{Downstream spelling operations untraced}{5--6}%
+}
+
+\RatingStudy{paulo2026sparse}{https://proceedings.iclr.cc/paper_files/paper/2026/file/3c1fe56b043848b211030c202764c6a7-Paper-Conference.pdf}{%
+  \Rated{R}{-3}{Many SAE directions fail to match after refitting on identical data with different seeds}{2--4,11}%
+}{%
+  \Untested{D}{A separate LM scores text explanations}{5--6}
+  \Untested{E}{Dictionary size tested against overlap}{6--7}
+  \Untested{I}{Seeds vary on identical data}{2--3}
+  \Untested{SC}{Cosines compare features across fits}{2--4}
+  \Untested{N}{Training settings varied without ablating LM activations}{6--7}
+  \Untested{$S_{\mathrm C}$}{Feature matching sets no target}{3--6}
+  \Untested{$S_{\mathrm M}$}{Text explanations describe features only}{3--6}%
+}
+
+\RatingStudy{gerasimov2026unstable}{https://arxiv.org/pdf/2606.12138v1}{%
+  \Rated{R}{\pm 3}{Across seeds, individual decoder vectors vary but their spans recur}{3--4,6}
+  \Rated{N}{+1}{Masking feature groups raises next-token loss with uncertain selectivity}{4--5,11--12}%
+}{%
+  \Untested{D}{Classifiers use SAE vectors or nonlinear features}{13--15,18}
+  \Untested{E}{Pooling tests reconstruction}{7--8,13}
+  \Untested{I}{Same distribution across SAE fits}{6,18--19}
+  \Untested{SC}{Recurrent spans lack a tested semantic relation}{6,18}
+  \Untested{$S_{\mathrm C}$}{Masks set no target value}{4--5}
+  \Untested{$S_{\mathrm M}$}{Synthetic model explains dictionary ambiguity}{6,18--19}%
+}
+
+\RatingStudy{gurnee2023language}{https://proceedings.iclr.cc/paper_files/paper/2024/file/0a6059857ae5c82ea9726ee9282a7145-Paper-Conference.pdf}{%
+  \Rated{D}{+3}{Ridge predicts held-out locations and times across six datasets}{3--4}
+  \Rated{E}{+3}{A larger MLP gains little over ridge across six datasets and three model sizes}{4--5}
+  \Rated{I}{+2}{Transfer to held-out regions and entity types loses calibration, with weak New York City results}{6--7,19--20}
+  \Rated{N}{+1}{Zeroing selected neurons raises loss in selected contexts}{15--16}
+  \Rated{$S_{\mathrm C}$}{+1}{Setting one neuron shifts decade predictions for three examples}{15--16}%
+}{%
+  \Untested{R}{Holdouts compare prediction errors}{5--7}
+  \Untested{SC}{Probe outputs show relative placement of omitted regions}{6--7,19--20}
+  \Untested{$S_{\mathrm M}$}{Single-neuron effects leave computation unresolved}{15--16}%
+}
+
+\RatingStudy{marks2024geometry}{https://arxiv.org/pdf/2310.06824v3}{%
+  \Rated{D}{+3}{Probes classify held-out statements by truth across datasets}{7--8,18}
+  \Rated{I}{\pm 3}{Truth directions transfer across some domains and fail under some negations}{5--8,17}
+  \Rated{$S_{\mathrm C}$}{+2}{Truth-direction edits shift label probabilities as predicted in Spanish--English translation judgments}{8--10}%
+}{%
+  \Untested{E}{Mean-difference fitting has no cost comparator}{6--8}
+  \Untested{R}{Estimator accuracies compared without measuring direction agreement}{6--7,20}
+  \Untested{SC}{Truth classification tests no logical operation}{5--8}
+  \Untested{N}{Edits impose the opposite truth label}{8--10}
+  \Untested{$S_{\mathrm M}$}{Patches localize states without explaining truth evaluation}{8--10}%
+}
+
+\RatingStudy{bao2025probing}{https://aclanthology.org/2025.findings-acl.38.pdf}{%
+  \Rated{D}{+3}{Affine probes classify held-out facts. Context-grounded QA uses consistency labels}{4--9}
+  \Rated{E}{+2}{On stronger models logistic probes rival a larger MLP under negation}{3,5,12}
+  \Rated{I}{\pm 3}{Statement probes transfer unevenly to QA and often fail on negations of the same facts}{5--9,14}%
+}{%
+  \Untested{R}{Repeated fits compare score variation}{5--9}
+  \Untested{SC}{Classifying conjunctions tests no activation-space operation}{6--7}
+  \Untested{N}{Whole-model randomization and answer filtering}{4--5,8--9}
+  \Untested{$S_{\mathrm C}$}{Answers filtered after generation}{8--9}
+  \Untested{$S_{\mathrm M}$}{Classifiers leave truth evaluation unexplained}{6--9}%
+}
+
+\RatingStudy{park2024linear}{https://raw.githubusercontent.com/mlresearch/v235/main/assets/park24c/park24c.pdf}{%
+  \Rated{D}{+2}{Language scores separate independent Wikipedia contexts, with no error estimate}{7,21--22}
+  \Rated{R}{+1}{Word-pair alignment persists when the tested pair is omitted from the fit}{6,16--17}
+  \Rated{I}{+2}{Token-pair directions distinguish languages in Wikipedia contexts}{7,21--22}
+  \Rated{SC}{+2}{Counterfactual differences align for 26 of 27 concepts}{6--7,19}
+  \Rated{$S_{\mathrm C}$}{+2}{Additions shift target odds in 15 contexts selected to predict \emph{king}}{7--8,23}%
+}{%
+  \Untested{E}{No decoder-cost comparison}{7,21}
+  \Untested{N}{Concept directions added without removal}{7--8}
+  \Untested{$S_{\mathrm M}$}{Theory assumes ideal directions}{3--5}%
+}
+
+\RatingStudy{sakata2026hierarchy}{https://arxiv.org/pdf/2604.07886v3}{%
+  \Rated{D}{+3}{Parent scores generalize to held-out subtrees across four models on initially correct examples}{4--5,21}
+  \Rated{E}{+2}{Lower pseudoinverse ranks retain parent accuracy}{7,24}
+  \Rated{I}{\pm 2}{Parent decoding transfers across domains despite low subspace overlap}{7--8,23}
+  \Rated{SC}{+1}{PCA groups concepts by subtree and depth. Topology compares domains}{8--9,20,26--27}
+  \Rated{$S_{\mathrm C}$}{\pm 2}{Edits succeed when the target parent outranks the original. Rates vary by domain}{5--8,21--23}%
+}{%
+  \Untested{R}{Five fits compare accuracies}{7,17--19}
+  \Untested{N}{Edits replace one parent with another}{5--7}
+  \Untested{$S_{\mathrm M}$}{Topology leaves hierarchy computation unexplained}{4--5,8--9}%
+}
+
+\RatingStudy{csordas2024recurrent}{https://aclanthology.org/2024.blackboxnlp-1.17.pdf}{%
+  \Rated{D}{-3}{Linear probes rarely recover whole sequences from the smallest autoregressive GRUs}{3--7,13}
+  \Rated{SC}{+2}{Position-scaled replacements outperform constant-scale edits. The fit specifies the form of the scale law}{5--8,12}
+  \Rated{$S_{\mathrm C}$}{+3}{Scaled replacements change the intended token and largely preserve other positions across runs}{4,6--7,12}
+  \Rated{$S_{\mathrm M}$}{+1}{Gate patterns and denoising partly explain sequence storage}{5--8}%
+}{%
+  \Untested{E}{Accuracy varies with decoder expressivity}{3--7}
+  \Untested{R}{Runs compare scores without comparing fitted directions}{8--9,12--13}
+  \Untested{I}{Held-out sequences share one task}{3--5}
+  \Untested{N}{Edits replace tokens}{4,6--7}%
+}
+
+\RatingStudy{engels2025notall}{https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf}{%
+  \Rated{R}{+1}{Cluster membership persists across clustering settings. Agreement between fitted planes is unmeasured}{23}
+  \Rated{I}{+1}{Corpus-derived planes organize calendar prompts after recalibration}{9--10,29}
+  \Rated{SC}{+3}{Weekdays, months and intermediate temporal expressions follow cyclic order}{4--10}
+  \Rated{$S_{\mathrm C}$}{+3}{Circular edits shift calendar logits in two models with other activations set to their mean}{8--9,26}%
+}{%
+  \Untested{D}{Circle fit lacks held-out decoding error}{8--9,26}
+  \Untested{E}{Dimension comparisons measure edit effects}{8--9}
+  \Untested{N}{Ablation keeps the circle and removes its complement}{8--9,26}
+  \Untested{$S_{\mathrm M}$}{Patching localizes stages. The proposed algorithm is untested}{27--32}%
+}
+
+\RatingStudy{hernandez2024linearity}{https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf}{%
+  \Rated{D}{\pm 3}{Affine LLaMA-13B scores predict first tokens for held-out subjects with varying success}{3--6,19--21}
+  \Rated{E}{+2}{Truncated maps retain first-token accuracy for selected relations (\href{https://github.com/evandez/relations/blob/1b9ec3cf2b8368e42bde7e80fcef384312a6ec07/src/sweeps.py}{code})}{16}
+  \Rated{I}{+2}{A fixed few-shot affine map performs similarly on subject-only inputs}{8,18,20}
+  \Rated{SC}{\pm 3}{Affine maps preserve some relations and fail on others the LM answers correctly}{3--6,23}
+  \Rated{$S_{\mathrm C}$}{+2}{Inverse-map edits induce target first tokens on initially correct facts}{4--5,7,22}%
+}{%
+  \Untested{R}{Rank and layer sweeps compare scores}{14--21}
+  \Untested{N}{Inverse maps replace object content}{4--5,7}
+  \Untested{$S_{\mathrm M}$}{Map connects endpoints without testing intervening operations}{3--7}%
+}
+
+\RatingStudy{merullo2025linear}{https://proceedings.iclr.cc/paper_files/paper/2025/file/b35c6f99df526a798433fabff039bd50-Paper-Conference.pdf}{%
+  \Rated{D}{\pm 2}{First-token agreement with OLMo varies by relation. Constant predictions can inflate it}{3--7,16}
+  \Rated{SC}{\pm 3}{Subject-to-object maps preserve some relations and fail on others across checkpoints}{3--7,16}
+  \Rated{$S_{\mathrm C}$}{\pm 2}{Inverse-map effects vary by relation, model and checkpoint}{6--8,16}%
+}{%
+  \Untested{E}{Eight-example maps lack a cost comparator}{3--5}
+  \Untested{R}{Checkpoint fits compare scores}{16--21}
+  \Untested{I}{Transfer tested only for the co-occurrence predictor}{7--9}
+  \Untested{N}{Inverse maps substitute an object}{6--7}
+  \Untested{$S_{\mathrm M}$}{Co-occurrence correlations leave retrieval unexplained}{3--5,16}%
+}
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+\begin{table}[H]
+\RationaleTableFormat
+\ContinuedFloat
+\caption[]{Rationales for Table~\ref{tab:evidence-full} (continued).
+\RatingLegend}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{48pt}@{\hspace{4pt}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Study} & \textbf{Reported findings and untested claims} \\
+\midrule
+
+\RatingStudy{lee2026tensor}{https://arxiv.org/pdf/2605.09967v1}{%
+  \Rated{D}{+3}{Factorized linear scores recover player-relative states on held-out Othello boards}{3--4,6}
+  \Rated{E}{+3}{Factorization saves parameters at about 99\% accuracy and beats matched-cost probes}{4,7}
+  \Rated{R}{+2}{Factorized and ordinary probe directions align less closely under stronger compression}{6--7,15}
+  \Rated{SC}{+3}{Role-vector distances recover board neighborhoods better than random controls}{7--9}
+  \Rated{$S_{\mathrm C}$}{+2}{Square edits change legal moves after a coefficient search per board}{5--6}%
+}{%
+  \Untested{I}{Separate probe fitted to randomized boards}{7--9}
+  \Untested{N}{Setting a square to empty specifies its state}{5--6}
+  \Untested{$S_{\mathrm M}$}{Native tensor operations unverified}{9,15}%
+}
+
+\RatingStudy{park2025geometry}{https://proceedings.iclr.cc/paper_files/paper/2025/file/be7430d22a4dae8516894e32f2fcc6db-Paper-Conference.pdf}{%
+  \Rated{R}{+1}{Hierarchy relations persist across word subsamples and estimators, indirectly supporting direction agreement}{8--10,18--23}
+  \Rated{SC}{+3}{Hierarchy relations replicate across models and persist when word-set inclusion is broken}{8--10,18--23}
+  \Rated{$S_{\mathrm C}$}{+1}{Output weights predict log-odds shifts. Generation is untested}{8,18}%
+}{%
+  \Untested{D}{WordNet category prediction uses unembedding weights}{6--8,17}
+  \Untested{E}{No prediction cost at matched accuracy}{6--8}
+  \Untested{I}{Words held out within one vocabulary}{6--8}
+  \Untested{N}{Final-layer additions without removal}{8,18}
+  \Untested{$S_{\mathrm M}$}{Theory assumes ideal contexts}{3,10}%
+}
+
+\RatingStudy{arditi2024refusal}{https://proceedings.neurips.cc/paper_files/paper/2024/file/f545448535dfde4f9786555403ab7c49-Paper-Conference.pdf}{%
+  \Rated{N}{+3}{All-layer ablation suppresses refusal across 13 models and degrades TruthfulQA}{4--7,29}
+  \Rated{$S_{\mathrm C}$}{+3}{Single-layer additions induce refusal on harmless prompts across models}{4--7}
+  \Rated{$S_{\mathrm M}$}{+1}{In one model a suffix redirects attention and reduces heads' contributions to the refusal direction}{8--10,31}%
+}{%
+  \Untested{D}{Behavioral selection without held-out classification}{3--4,18}
+  \Untested{E}{Intervention selection compares no decoder costs}{3--5}
+  \Untested{R}{Behavior replicated without direction comparison}{3--5}
+  \Untested{I}{Model-specific fits and system-prompt sensitivity}{6--7,34}
+  \Untested{SC}{Refusal behavior tests no semantic relation}{3--4,34}%
+}
+
+\RatingStudy{marshall2025refusal}{https://arxiv.org/pdf/2411.09003v3}{%
+  \Rated{N}{\pm 1}{Removal can suppress refusal and disrupts coherence in an RWKV example}{4--6}
+  \Rated{$S_{\mathrm C}$}{+2}{Edits relative to a harmless reference change refusal across ten models, sometimes nonmonotonically}{4--6,9--10}%
+}{%
+  \Untested{D}{No held-out refusal classification}{2--6}
+  \Untested{E}{Affine edits lack a decoder-cost comparator}{2--6}
+  \Untested{R}{Model-specific fits without direction comparison}{6--7}
+  \Untested{I}{Prompt curves compare edit effects across classes}{4--6,9--11}
+  \Untested{SC}{Refusal curves measure behavior}{4--6}
+  \Untested{$S_{\mathrm M}$}{Derivation explains the edit alone}{2--5}%
+}
+
+\RatingStudy{tigges2023linear}{https://aclanthology.org/2024.blackboxnlp-1.5.pdf}{%
+  \Rated{D}{+3}{A two-centroid classifier predicts held-out word sentiment. Extreme projections track sentiment in natural text}{5,15--16,21}
+  \Rated{R}{+3}{Within models, sentiment directions agree across estimators}{4,19--20}
+  \Rated{I}{\pm 2}{An adjective probe transfers to verbs but often fails on adverbs}{2--3,15--16}
+  \Rated{SC}{+1}{The sentiment projection usually changes sign across layers at negated tokens in 27 examples}{5}
+  \Rated{N}{+3}{Sentiment ablation impairs SST relative to random ablation. Accuracy also drops on initially correct IMDB reviews}{6,8}
+  \Rated{$S_{\mathrm C}$}{+3}{Patching along the sentiment direction reverses judgments on toy prompts and some selected SST phrases}{5--6,21}
+  \Rated{$S_{\mathrm M}$}{+1}{Path patching traces part of a toy sentiment circuit}{7,24--26}%
+}{%
+  \Untested{E}{Dimension sweeps test intervention success}{17,23}%
+}
+
+\RatingStudy{heinzerling2024monotonic}{https://aclanthology.org/2024.acl-short.18.pdf}{%
+  \Rated{D}{+2}{PLS predicts development-set values. The \href{https://github.com/bheinzerling/numeric-property-repr/tree/1f5c2b276f1f9b1d7e37d1f15bebc4a1e9713194}{code} preprocesses labels across splits}{3,13--15}
+  \Rated{E}{+3}{PLS matches PCA with fewer components across properties and models}{3,13--15}
+  \Rated{SC}{+2}{Projections order held-out values and signed edits yield graded changes}{4--5,15}
+  \Rated{$S_{\mathrm C}$}{\pm 3}{Edits often change target values as predicted but also alter other properties}{4--6,19--21}%
+}{%
+  \Untested{R}{Model comparisons report scores}{3,13--15}
+  \Untested{I}{Held-out entities share the fitting distribution}{4,15}
+  \Untested{N}{Edits add property-directed patches}{4,17}
+  \Untested{$S_{\mathrm M}$}{Output trajectories leave retrieval unexplained}{4,6}%
+}
+
+\RatingStudy{jahanparast2026opinions}{https://proceedings.iclr.cc/paper_files/paper/2026/file/ebfd0d632e950922baad6ecb64cdc407-Paper-Conference.pdf}{%
+  \Rated{D}{+3}{Affine scores predict human response distributions on unseen questions across groups}{3--5}
+  \Rated{E}{+3}{Logistic probes rival larger MLPs across models and answer counts}{4--5,16}
+  \Rated{$S_{\mathrm C}$}{+2}{Feature swaps shift held-out responses toward another group's model distribution, with variable gains}{8--10,22}%
+}{%
+  \Untested{R}{SAE sweeps compare feature scores}{7--8,21}
+  \Untested{I}{Fixed-probe transfer across prompts or populations undocumented}{5,17,20}
+  \Untested{SC}{No metric tested on opinions}{3--5}
+  \Untested{N}{Swap combines removal and insertion}{8--10}
+  \Untested{$S_{\mathrm M}$}{Features identified without explaining answer computation}{7--10}%
+}
+
+\RatingStudy{levy2025base10}{https://aclanthology.org/2025.naacl-short.33.pdf}{%
+  \Rated{D}{+3}{Linear sine and cosine scores identify held-out digits across models}{3,11}
+  \Rated{I}{+1}{A numeral probe partly transfers to words for zero to fifty}{10}
+  \Rated{SC}{+2}{Unedited activations form ordered digit arcs. Reversals test a cyclic shift}{3--4,9--10}
+  \Rated{$S_{\mathrm C}$}{+1}{Reversing a digit in its circular subspace gives the requested number on 10--15\% of copying trials}{4,10}%
+}{%
+  \Untested{E}{Probe and base comparisons measure accuracy}{3,11}
+  \Untested{R}{Fitted digit planes not compared across models}{3,9--11}
+  \Untested{N}{Digit reversal sets another value}{4,10}
+  \Untested{$S_{\mathrm M}$}{Digit geometry leaves arithmetic unexplained}{5}%
+}
+
+\RatingStudy{nanda2023emergent}{https://aclanthology.org/2023.blackboxnlp-1.2.pdf}{%
+  \Rated{D}{+3}{Linear probes recover player-relative square states on held-out games across layers}{3,13--14}
+  \Rated{$S_{\mathrm C}$}{+3}{Flips and erasures recover counterfactual legal moves on held-out boards}{4,6--7}
+  \Rated{$S_{\mathrm M}$}{+1}{Attention weights partly explain empty-square detection}{5--7}%
+}{%
+  \Untested{E}{Nonlinear comparator predicts absolute colors}{3,13}
+  \Untested{R}{Cross-layer comparisons change the activation site}{13--15}
+  \Untested{I}{One random-game distribution}{3,13}
+  \Untested{SC}{Square labels test no board metric}{3--4}
+  \Untested{N}{Tile erasure sets a square to empty}{4,6--7}%
+}
+
+\RatingStudy{wurgaft2026manifold}{https://arxiv.org/pdf/2605.05115v1}{%
+  \Rated{SC}{+2}{Calendar centroids form cycles. Sequential fits use known order and distances track output geometry}{3--5,26--28}
+  \Rated{$S_{\mathrm C}$}{+2}{Manifold edits induce ordered outputs. The straight-path baseline also replaces activations outside the subspace}{6--8,28}%
+}{%
+  \Untested{D}{Centroid interpolation without held-out prediction}{3,26--27}
+  \Untested{E}{Path comparisons test steering}{6--8}
+  \Untested{R}{No repeated fits within a domain}{3,9,26}
+  \Untested{I}{New manifold fitted in each domain}{3,10--12}
+  \Untested{N}{Paths substitute concept values}{6--8}
+  \Untested{$S_{\mathrm M}$}{Fitted geometry and paths optimized to match outputs}{8--9,28--29}%
+}
+
+\RatingStudy{feucht2026arithmetic}{https://arxiv.org/pdf/2605.01148v1}{%
+  \Rated{D}{+2}{The \href{https://github.com/goodfire-ai/arithmetic-wild/blob/d03024a9243e3cd6902b166244700d8aed20505e/src/fourier_probes/fourier_probes_sweep.py}{code} tests harmonic probes on held-out prompts and includes operand 200 beyond the reported range}{5--6,35,46}
+  \Rated{I}{+2}{Addition probes partly transfer to cyclic tasks, with ambiguous weekday alignment}{6,27--28,35,42--44}
+  \Rated{SC}{+3}{Neuron periods and Fourier edits track numerical cycles}{4--10}
+  \Rated{N}{+3}{Removing 28 neurons impairs four arithmetic tasks. Ablating parity neurons induces parity errors}{8--10,48}
+  \Rated{$S_{\mathrm C}$}{+3}{Sum patches change answers as predicted within and across tasks. Fourier edit effects vary}{3--7,35--36,45}
+  \Rated{$S_{\mathrm M}$}{+2}{Periodic neuron outputs explain parity errors, leaving conversion to cyclic answers unresolved}{8--11}%
+}{%
+  \Untested{E}{Dimension chosen by test-set intervention accuracy}{3,19--20,25}
+  \Untested{R}{Subspaces compared across tasks only}{3,6,27}%
+}
+
+\RatingStudy{kantamneni2025trigonometry}{https://arxiv.org/pdf/2502.00873v1}{%
+  \Rated{I}{+1}{A helix fitted without numbers ending in 3 places them in order}{12,14}
+  \Rated{SC}{+3}{Order, periodicity and arithmetic replacements agree with the fitted helix}{3--5,12,14}
+  \Rated{N}{+2}{Removing helix components disrupts addition across GPT-J layers}{4--5,16}
+  \Rated{$S_{\mathrm C}$}{+3}{Helix replacements increase the clean answer's logit on corrupted prompts across three models}{4--5,15--16}
+  \Rated{$S_{\mathrm M}$}{+2}{Helix fits partly explain GPT-J components. The operation producing the sum helix is unknown}{5--8,22}%
+}{%
+  \Untested{D}{Helix predicts activations from labels}{3--4,16}
+  \Untested{E}{Comparisons test reconstruction and patching}{3--5}
+  \Untested{R}{Shared periods without direction alignment}{3,5,12}%
+}
+
+\RatingStudy{makelov2023subspace}{https://proceedings.iclr.cc/paper_files/paper/2024/file/70b8505ac79e3e131756f793cd80eb8d-Paper-Conference.pdf}{%
+  \Rated{D}{+1}{Residual projections separate name positions. The split is unspecified}{29}
+  \Rated{R}{+2}{Different head subsets yield similar residual-stream directions}{7,17,23}
+  \Rated{N}{+1}{Ablating the residual direction changes attention and predictions on selected examples}{7,23--25}
+  \Rated{$S_{\mathrm C}$}{+3}{Swaps change name and fact predictions. Fact directions are fitted per pair}{4--6,8--9}
+  \Rated{$S_{\mathrm M}$}{\pm 3}{MLP edits recruit dormant pathways. The residual direction carries name-position information during ordinary computation}{2--9,23--25}%
+}{%
+  \Untested{E}{Patch effects compared without predictive costs}{4--6,8--9}
+  \Untested{I}{Cross-template patching tests transfer of intervention effects}{6--7,15--16}
+  \Untested{SC}{Pathways tested without a target relation}{2--4,7}%
+}
+
+\RatingStudy{zhou2024fourier}{https://proceedings.neurips.cc/paper_files/paper/2024/file/2cc8dc30e52798b27d37b795cc153310-Paper-Conference.pdf}{%
+  \Rated{SC}{+3}{Low-frequency logits track magnitude and high frequencies track residues. Filtering yields the predicted errors}{3--6,22--23}
+  \Rated{N}{+3}{Removing selected frequencies from attention or MLPs induces the predicted numerical errors}{5--6,15--17}
+  \Rated{$S_{\mathrm M}$}{+2}{Frequency decomposition predicts component contributions and ablation errors}{3--6,22--23}%
+}{%
+  \Untested{D}{Held-out accuracy evaluates the LM}{2--5,24}
+  \Untested{E}{Pretraining comparisons measure task accuracy}{7--9}
+  \Untested{R}{Spectra recur without direction comparisons}{7--9,18--21}
+  \Untested{I}{Similar spectra across formats without a frozen predictor or aligned subspaces}{7--9,18--21}
+  \Untested{$S_{\mathrm C}$}{Filtering sets no counterfactual sum}{5--6,15--17}%
+}
+\bottomrule
+\end{tabularx}
+\end{table}
+\endgroup

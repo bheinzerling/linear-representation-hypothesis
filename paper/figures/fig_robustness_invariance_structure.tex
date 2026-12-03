@@ -1,0 +1,13 @@
+% Figure 4: robustness, invariance, and structural correspondence.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_robustness_invariance_structure_space_optimized.pdf}
+\caption{Robustness and invariance have mixed support, with structural correspondence observed for specific semantic relations.
+(a) Sentiment directions agree across methods \citep{tigges2023linear} (top); only about 30\% of SAE features are shared across seeds \citep{paulo2026sparse} (bottom).
+(b) Numerical probe directions vary across prompt variants (top), and probes trained on one prompt variant have large errors when transferred to another variant (bottom).
+Small circles show transfer errors for individual target variants; large circles show their mean, diamonds show within-variant error.
+(c) Successive differences between concept vectors along a hierarchy are approximately orthogonal under the causal inner product \citep{park2025geometry} (top).
+For factual relations, relation-specific linear maps predict object states $\hat h_o$ from subject states $h_s$, with varying faithfulness across relations \citep{hernandez2024linearity} (bottom).
+Bars show first-token agreement with the full model; red marks show random-guess baselines.}
+\label{fig:robustness-invariance-structure}
+\end{figure*}

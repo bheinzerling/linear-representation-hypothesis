@@ -1,0 +1,93 @@
+{
+  "command": "uv run --group figures python figures/render_complexity.py",
+  "script_sha256": "a8a227c84a129fee8e234ae0486c9482fa31ecb2bc932b6e3f6d3e1cd02088de",
+  "inputs": {
+    "points.jsonl": "bd5ee278cbedde36f583eb8ad35c3e141984bbaf4e8307e94cba610c745fc173",
+    "baseline_by_model.jsonl": "06f965e88bde1ba77244ce20dd774ee6010e6859fcd4ce4b08cfcaadf6470f22",
+    "metadata.json": "bd61e87a15c9903f60a64b727074d9f1620d550a3a31e7ebac2377b59d041c60"
+  },
+  "aggregation": {
+    "capacity_selection": "all tested capacities retained",
+    "layers": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "x": "maximum family-specific complexity across the same five families at each matched capacity step",
+    "y": "arithmetic mean of test MAE over five prompt families"
+  },
+  "complexity_definition": {
+    "linear": "Ridge effective degrees of freedom",
+    "pls": "Retained PLS component count",
+    "circular_reg": "Sinusoidal code dimension",
+    "circular_cls": "Sinusoidal code dimension",
+    "interpretation": "Compare tuning trends within each probe family; equal axis values identify different fitted objects across families.",
+    "storage_field": "The historical JSONL field effective_df retains its name and all original values."
+  },
+  "canvas_inches": [
+    6.3,
+    5.95
+  ],
+  "layout": {
+    "rows": 3,
+    "columns": 2,
+    "model_order": [
+      "llama_3_2_1b",
+      "llama_3_2_3b",
+      "llama_3_1_8b",
+      "olmo_3_7b_base",
+      "olmo_2_13b",
+      "gpt_oss_20b"
+    ],
+    "legend_rows": 1,
+    "export_canvas_pt": [
+      453.59999999999997,
+      428.40000000000003
+    ],
+    "target_paper_width_pt": 453.543,
+    "font_sizes_pt": {
+      "ticks": 7,
+      "legend": 8,
+      "titles_and_axis_labels": 8.5
+    },
+    "font_weight": "normal",
+    "grid": "major horizontal guides only"
+  },
+  "fonts": {
+    "Regular": {
+      "path": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf",
+      "sha256": "6ae1a09d5a940367b7aaaa91ee8bd8a2c333bfe193e7096e23f931357d62081f"
+    },
+    "Bold": {
+      "path": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+      "sha256": "b170162835f4efc288886dd4231406dc47e19b614cf4416836635599d44a7d60"
+    },
+    "Italic": {
+      "path": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-italic.otf",
+      "sha256": "6473df7fa107b3fb4be38973710afe22b0640c2ac076d5337cf126bed9aa108c"
+    },
+    "Bold Italic": {
+      "path": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bolditalic.otf",
+      "sha256": "166fc6d068d9c9974281555cb3d730365537a9b676ab269bb5163f5a75496505"
+    }
+  },
+  "sha256": {
+    "figures/render_complexity.py": "a8a227c84a129fee8e234ae0486c9482fa31ecb2bc932b6e3f6d3e1cd02088de",
+    "data/figures/probe_capacity_paths/points.jsonl": "bd5ee278cbedde36f583eb8ad35c3e141984bbaf4e8307e94cba610c745fc173",
+    "data/figures/probe_capacity_paths/baseline_by_model.jsonl": "06f965e88bde1ba77244ce20dd774ee6010e6859fcd4ce4b08cfcaadf6470f22",
+    "figures/fig_probe_capacity_paths.pdf": "ed809231e046eb89eca6ef2cda0d4e66e093118d3a6cd4f4a6ddfb57a4c632bd",
+    "figures/fig_probe_capacity_paths.png": "b0f0d56a7f50d5c00165c9b3299c65b5693f888652ec751bca5d4aebc7cbb3e5"
+  },
+  "outputs": {
+    "fig_probe_capacity_paths.pdf": "ed809231e046eb89eca6ef2cda0d4e66e093118d3a6cd4f4a6ddfb57a4c632bd",
+    "fig_probe_capacity_paths.png": "b0f0d56a7f50d5c00165c9b3299c65b5693f888652ec751bca5d4aebc7cbb3e5"
+  }
+}
